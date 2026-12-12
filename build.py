@@ -203,6 +203,7 @@ function go(t){{if(!['mix','master','finn'].includes(t))t='mix';if(document.body
 window.psGo=go;
 document.getElementById('tabMix').onclick=()=>go('mix');document.getElementById('tabFinn').onclick=()=>go('finn');
 document.querySelectorAll('#methodS [data-to]').forEach(a=>a.onclick=e=>{{e.preventDefault();const el=document.getElementById(a.dataset.to);if(el)el.scrollIntoView({{behavior:'smooth',block:'start'}})}});document.getElementById('tabMaster').onclick=()=>go('master');
+document.querySelectorAll('[data-finn]').forEach(a=>a.addEventListener('click',e=>{{e.preventDefault();e.stopPropagation();go('finn');const id=a.dataset.finn;setTimeout(()=>{{const el=document.getElementById(id);if(el)el.scrollIntoView({{behavior:'smooth',block:'start'}})}},60)}}));
 const h=location.hash.slice(1);if(h==='master'||h==='finn')go(h);
 window.addEventListener('hashchange',()=>go(location.hash.slice(1)));
 }}

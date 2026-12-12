@@ -46,7 +46,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,label:focus-within
     <p>Dépose tes pistes brutes, sans plugin. L'outil les mesure et te donne une base façon Jerry Finn : EQ, compresseur, volume, placement, à recopier dans Bitwig.</p>
   </div>
   <div class="drops">
-    <label class="drop" id="dropS"><input type="file" id="fileS" accept="audio/*,.wav,.flac,.mp3,.aif,.aiff" multiple><span><b>Mes pistes</b> (plusieurs)<br><span class="small">une par instrument, WAV</span></span></label>
+    <label class="drop" id="dropS"><input type="file" id="fileS" accept="audio/*,.wav,.flac,.mp3,.aif,.aiff" multiple><span><b>Mes pistes</b> (plusieurs)<br><span class="small">une par instrument, WAV · <a href="#finn" data-finn="f-names">quels noms ?</a></span></span></label>
     <label class="drop alt" id="dropF"><input type="file" id="fileF" accept="audio/*,.wav,.flac,.mp3,.aif,.aiff"><span><b>Morceau complet</b><br><span class="small">optionnel, ton mix brut</span></span></label>
   </div>
   <p class="small" id="status" role="status" style="grid-column:1/-1"></p>
@@ -371,10 +371,10 @@ const LVL={kick:-15,snare:-15,tom:-21,hat:-26,oh:-21,room:-24,drums:-11,bass:-13
 const ORDER=['kick','snare','tom','hat','oh','room','drums','bass','guitar','lead','acou','voc','bv','other'];
 function guess(name){const n=name.toLowerCase();
  if(/room|amb|pi[eè]ce/.test(n))return'room';if(/overhead|\boh\b|over|cymb/.test(n))return'oh';if(/\bhh\b|hat|charl/.test(n))return'hat';
- if(/tom/.test(n))return'tom';if(/crash|ride|china|splash/.test(n))return'oh';if(/kick|\bbd\b|grosse|\bgc\b/.test(n))return'kick';if(/snare|caisse|\bsn\b|\bcc\b/.test(n))return'snare';
+ if(/tom/.test(n))return'tom';if(/crash|ride|china|splash/.test(n))return'oh';if(/kick|\bbd\b|grosse|\bgc\b|bass ?drum/.test(n))return'kick';if(/snare|caisse|\bsn\b|\bcc\b/.test(n))return'snare';
  if(/drum|batt|kit|\bbat\b/.test(n))return'drums';if(/bass|basse|\bbss\b/.test(n))return'bass';
  if(/back|ch(oe|œ)ur|\bbv\b|harmo/.test(n))return'bv';if(/voc|vox|chant|voix|voice/.test(n))return'voc';
- if(/acou|folk|s[eè]che/.test(n))return'acou';if(/gt|guit|gui|grat|riff/.test(n))return/lead|solo/.test(n)?'lead':'guitar';if(/solo/.test(n))return'lead';if(/lead|\bld\b|\bvx\b/.test(n))return'voc';return'other'}
+ if(/acou|folk|s[eè]che/.test(n))return'acou';if(/gt|guit|gui|grat|riff|rythm|rhythm/.test(n))return/lead|solo/.test(n)?'lead':'guitar';if(/solo/.test(n))return'lead';if(/lead|\bld\b|\bvx\b/.test(n))return'voc';return'other'}
 
 // ---------- analyse ----------
 function fft(re,im){const n=re.length;for(let i=1,j=0;i<n;i++){let b=n>>1;for(;j&b;b>>=1)j^=b;j^=b;if(i<j){let t=re[i];re[i]=re[j];re[j]=t;t=im[i];im[i]=im[j];im[j]=t}}
@@ -470,6 +470,7 @@ function assign(){
   if(s.role==='guitar')s.pan=side||(info.nGtr>1?(g++%2?1:-1):0);
   if(s.role==='lead')s.pan=side?side*.3:(info.nLead>1?(ld++%2?.3:-.3):.15);
   if(s.role==='bv')s.pan=b++%2?.6:-.6;
+  if((s.role==='oh'||s.role==='room')&&side)s.pan=side*.7;
   if(s.role==='tom')s.pan=nt>1?-.4+.8*t++/(nt-1):0});
  stems.forEach(s=>{s.mv=computeMoves(s,info)});
  // guitares riff : même rôle que les rythmiques, mais plus fortes et plus mordantes
