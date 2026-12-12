@@ -1,0 +1,557 @@
+<style>
+#methodS{padding-bottom:40px}
+#methodS section{scroll-margin-top:80px}
+#methodS .lx p{grid-column:2}
+#methodS .band{padding:clamp(18px,3vw,36px) max(4vw,16px);max-width:1240px;margin:0 auto}
+#methodS h1,#methodS h2,#methodS h3{font-family:Archivo,Inter,sans-serif;font-weight:800;line-height:1.08;margin:0;text-wrap:balance}
+#methodS h1{font-size:clamp(32px,5vw,48px)}#methodS h1 span{color:var(--v)}
+#methodS h2{font-size:clamp(22px,3vw,28px)}
+#methodS .lead{color:var(--mut);max-width:70ch;margin:8px 0 0}
+#methodS .small{font-size:13px;color:var(--mut)}
+#methodS .leg{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:14px;font-size:14px}
+#methodS .t{display:inline-block;font-weight:600;font-size:12px;padding:2px 8px;border-radius:999px;white-space:nowrap;vertical-align:1px}
+#methodS .t.d{background:var(--vs);color:var(--v)}#methodS .t.r{background:light-dark(#fff1e8,#3a1f10);color:var(--r)}#methodS .t.p{background:var(--gs);color:var(--g)}
+#methodS .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;margin-top:14px}
+#methodS .pr{border:1px solid var(--line);border-radius:16px;padding:14px;background:var(--pan)}
+#methodS .pr svg{display:block;margin-bottom:8px}
+#methodS .pr b{display:block;font-family:Archivo,Inter,sans-serif;font-size:18px;line-height:1.2}
+#methodS .pr p{margin:6px 0 0;font-size:14px;color:var(--mut)}
+#methodS .steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-top:14px;counter-reset:s}
+@media(max-width:760px){#methodS .steps{grid-template-columns:minmax(0,1fr)}}
+#methodS .st{position:relative;padding:14px 16px 14px 56px;border:1px solid var(--line);background:var(--bg);counter-increment:s}
+#methodS .st::before{content:counter(s);position:absolute;left:14px;top:14px;width:30px;height:30px;border-radius:50%;background:var(--v);color:#fff;display:grid;place-items:center;font:800 15px Archivo,sans-serif}
+#methodS .st b{display:block}#methodS .st span{font-size:14px;color:var(--mut)}
+#methodS .comp{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:center;margin-top:14px;padding:16px;border-radius:16px;background:var(--vs)}
+@media(max-width:760px){#methodS .comp{grid-template-columns:minmax(0,1fr)}}
+#methodS .comp p{margin:0 0 8px;font-size:15px}
+#methodS .comp svg{width:100%;height:auto;background:var(--bg);border-radius:12px}
+#methodS .nav{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+#methodS .nav a{font-size:14px;font-weight:600;color:var(--v);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:8px 12px;min-height:40px;display:inline-flex;align-items:center}
+#methodS .nav a:focus-visible{outline:3px solid var(--v);outline-offset:2px}
+#methodS .ins{border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:14px;scroll-margin-top:80px}
+#methodS .ins h3{font-size:22px;display:flex;align-items:center;gap:10px}
+#methodS .ins h3 i{font-style:normal;width:36px;height:36px;border-radius:10px;background:var(--vs);display:grid;place-items:center;font-size:18px}
+#methodS .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:16px;margin-top:10px}
+@media(max-width:860px){#methodS .two{grid-template-columns:minmax(0,1fr)}}
+#methodS .ins h4{margin:0 0 6px;font:600 13px Inter,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--mut)}
+#methodS .ins ul{margin:0;padding-left:18px}#methodS .ins li{margin:5px 0;font-size:15px}
+#methodS .chain{display:flex;flex-wrap:wrap;align-items:stretch;gap:6px}
+#methodS .blk{border-radius:10px;padding:8px 10px;background:var(--pan);border:1px solid var(--line);font-size:13px;line-height:1.35;flex:1 1 130px;max-width:220px}
+#methodS .blk b{display:block;font-size:14px;color:var(--v)}
+#methodS .blk.fx{border-style:dashed}#methodS .blk.fx b{color:var(--g)}
+#methodS .arr{align-self:center;color:var(--mut);font-weight:600}
+#methodS .ear{margin:10px 0 0;padding:8px 12px;border-radius:10px;background:var(--gs);font-size:14px}
+#methodS table{width:100%;border-collapse:collapse;margin-top:12px;font-size:15px}
+#methodS th,#methodS td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+#methodS th{font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+#methodS .tw{overflow-x:auto;border:1px solid var(--line);border-radius:14px}
+#methodS details.how{margin-top:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+#methodS details.how summary{cursor:pointer;padding:12px 14px;font-weight:600;color:var(--v);min-height:44px;list-style:none;display:flex;align-items:center;gap:8px}
+#methodS details.how summary::before{content:'▸';transition:transform .15s}#methodS details.how[open] summary::before{transform:rotate(90deg)}
+#methodS details.how summary:focus-visible{outline:3px solid var(--v);outline-offset:2px}
+#methodS .how ol{margin:0;padding:0 16px 14px 36px}#methodS .how li{margin:10px 0;font-size:15px}
+#methodS .how li b.pl{color:var(--v)}#methodS .how li .why{display:block;color:var(--mut);font-size:14px;margin-top:2px}
+#methodS .knob{display:inline-block;font:600 12px Inter,sans-serif;padding:1px 7px;border-radius:6px;background:var(--pan);border:1px solid var(--line);white-space:nowrap}
+#methodS .lex{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:10px;margin-top:14px}
+#methodS .lx{border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;grid-template-columns:64px minmax(0,1fr);gap:4px 12px;align-items:start}
+#methodS .lx svg{grid-row:span 2;width:64px;height:48px;background:var(--pan);border-radius:8px}
+#methodS .lx b{font-family:Archivo,Inter,sans-serif;font-size:16px}#methodS .lx p{margin:0;font-size:14px;color:var(--mut)}
+#methodS .bw{margin-top:14px;padding:16px;border-radius:16px;background:var(--gs)}
+#methodS .bw ol{margin:6px 0 0;padding-left:22px}#methodS .bw li{margin:6px 0;font-size:15px}
+#methodS .rec{border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:14px;scroll-margin-top:80px}
+#methodS .rec h3{font-size:22px}
+#methodS .rec .sig{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0}
+#methodS .lvl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px;margin-top:12px}
+#methodS .lvl div{border-radius:12px;padding:12px;background:var(--pan);border:1px solid var(--line)}
+#methodS .lvl b{display:block;font-size:22px;font-family:Archivo,Inter,sans-serif;color:var(--v)}
+#methodS .warn{margin:10px 0 0;padding:8px 12px;border-radius:10px;background:light-dark(#fff1e8,#3a1f10);font-size:14px}
+#methodS .src{columns:2 320px;gap:24px;margin:10px 0 0;padding-left:18px;font-size:14px}
+#methodS .src li{margin-bottom:8px;break-inside:avoid}#methodS .src a{color:var(--v)}
+</style>
+
+<header class="band">
+  <h1>La méthode <span>Jerry Finn</span></h1>
+  <p class="lead">Producteur et ingénieur de mixage américain (1969–2008), le son de blink-182 de <i>Enema of the State</i> à l'album de 2003, et de toute une génération pop punk. Ce qu'il faisait, instrument par instrument, et comment le refaire avec tes plugins dans Bitwig.</p>
+  <div class="leg">
+    <span><span class="t d">★ Documenté</span> interviews de Finn ou de ceux qui ont bossé avec lui</span>
+    <span><span class="t r">◇ Rapporté</span> forums, témoignages non officiels</span>
+    <span><span class="t p">○ Pop punk</span> pratique classique du style, mon point de départ</span>
+  </div>
+  <nav class="nav" aria-label="Sommaire"><a href="#f-rec">L'enregistrement</a><a href="#f-lex">Lexique</a><a href="#f-bw">Gestes Bitwig</a><a href="#f-ins">Instrument par instrument</a><a href="#f-gear">Matériel et plugins</a></nav>
+</header>
+
+<section class="band" style="padding-top:0">
+  <h2>Ses 5 principes</h2>
+  <div class="grid">
+    <div class="pr"><svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><rect x="4" y="22" width="8" height="18" rx="2" fill="var(--v)"/><rect x="18" y="12" width="8" height="28" rx="2" fill="var(--v)" opacity=".7"/><rect x="32" y="4" width="8" height="36" rx="2" fill="var(--v)" opacity=".45"/></svg><b>Un ordre de mix fixe</b><p>Batterie, voix, basse, guitares. Toujours. <span class="t d">★</span></p></div>
+    <div class="pr"><svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><path d="M4 36 L10 36 L12 6 L18 20 L40 22" fill="none" stroke="var(--v)" stroke-width="3" stroke-linejoin="round"/></svg><b>De la compression partout</b><p>Pour lui, le son des disques modernes, c'est la compression. Attaque lente, relâchement rapide. <span class="t d">★</span></p></div>
+    <div class="pr"><svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="16" fill="none" stroke="var(--v)" stroke-width="3"/><circle cx="22" cy="22" r="6" fill="var(--v)"/></svg><b>Le son se fait à la prise</b><p>Des heures sur la batterie, 12 caisses claires essayées, plusieurs amplis à la fois. <span class="t d">★</span></p></div>
+    <div class="pr"><svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><circle cx="6" cy="22" r="5" fill="var(--v)"/><circle cx="22" cy="22" r="5" fill="var(--v)"/><circle cx="38" cy="22" r="5" fill="var(--v)"/><path d="M6 32h32" stroke="var(--line)" stroke-width="3"/></svg><b>Gauche, centre, droite</b><p>Presque tout à fond d'un côté ou au centre, rien entre les deux. <span class="t r">◇</span></p></div>
+    <div class="pr"><svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><path d="M4 30 Q12 6 22 22 T40 18" fill="none" stroke="var(--g)" stroke-width="3"/><path d="M4 36 Q14 26 24 32 T40 30" fill="none" stroke="var(--g)" stroke-width="2" opacity=".5"/></svg><b>De l'air autour de la batterie</b><p>Micros de pièce et plaque sur la caisse claire, sur tous ses mixes. <span class="t d">★</span></p></div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0" id="f-rec">
+  <h2>Avant le mix : l'enregistrement</h2>
+  <p class="lead">Finn passait des heures sur les prises : pour lui, le son se fait avant le mix <span class="t d">★</span>. Voici la session, adaptée à ton matos.</p>
+
+  <div class="lvl">
+    <div><b>−10 dB</b>crêtes visées sur chaque piste à l'enregistrement</div>
+    <div><b>−18 dB</b>niveau moyen, là où les plugins « analogiques » sonnent le mieux</div>
+    <div><b>24 bits</b>dans Bitwig : de la marge, pas besoin d'enregistrer fort</div>
+    <div><b>Jamais 0</b>si le vu-mètre touche 0, la prise est saturée, à refaire</div>
+  </div>
+
+  <article class="rec" id="f-rec-finn"><h3>Comment Finn enregistrait vraiment</h3>
+    <div class="two">
+      <div><h4>La batterie</h4><ul>
+        <li>Pour lui, enregistrer une batterie était un « art perdu » : il y passait des heures avant la première prise. <span class="t d">★</span></li>
+        <li>Pour <i>Enema of the State</i>, Travis Barker a tourné sur une douzaine de caisses claires louées, une par morceau si besoin. <span class="t d">★</span></li>
+        <li>Il misait beaucoup sur les <b>micros de pièce</b> : l'ambiance venait de la salle, pas d'une réverb. Travis Barker trouvait parfois ça dur à suivre. <span class="t d">★</span></li>
+        <li>Sur l'album de 2003, enregistré par Ryan Hewitt, « Feeling This » a été monté partie par partie, avec quatre sons de batterie différents. <span class="t d">★</span></li>
+      </ul></div>
+      <div><h4>Les guitares, la basse, la voix</h4><ul>
+        <li>Une guitare dans <b>deux amplis à la fois</b>, grâce à un boîtier Mesa/Boogie qui sépare le signal proprement. <span class="t d">★</span></li>
+        <li>Un atténuateur Marshall Power Brake : l'ampli poussé à fond pour son grain, sans le volume qui va avec. <span class="t d">★</span></li>
+        <li>Micros ruban Royer R-121 devant les baffles. <span class="t d">★</span></li>
+        <li>Hoppus a enregistré avec des Fender Precision et Jazz Bass et une Music Man StingRay. <span class="t d">★</span></li>
+        <li>Voix dans un préampli Martech MSS-10, réputé très propre et transparent. <span class="t d">★</span></li>
+      </ul></div>
+    </div>
+    <p class="warn">Ce qu'il faut retenir pour toi : <b>le son se choisit avant d'appuyer sur Enregistrer</b>. Changer de caisse claire, déplacer un micro de 2 cm, baisser le gain de l'ampli : chacun de ces gestes compte plus que n'importe quel plugin.</p>
+  </article>
+
+  <article class="rec" id="f-rec-plan"><h3>🎙️ Ton plan : la carte son, 2 micros</h3>
+    <p class="small" style="margin:4px 0 10px">Ta carte son a 2 entrées : tu enregistres 2 pistes à la fois.</p>
+    <div class="tw"><table>
+      <thead><tr><th>Instrument</th><th>Entrée 1</th><th>Entrée 2</th></tr></thead>
+      <tbody>
+        <tr><td><b>Batterie</b></td><td>BD 25 Beta sur la grosse caisse</td><td>EM 81 au-dessus de l'épaule du batteur (détails juste en dessous)</td></tr>
+        <tr><td><b>Guitares</b></td><td>Samson Q4 sur le Mustang</td><td>Samson Q4 sur le Katana Mini (boîtier ABY, voir plus bas) <span class="t d">★</span></td></tr>
+        <tr><td><b>Basse</b></td><td>Direct (entrée instrument)</td><td>—</td></tr>
+        <tr><td><b>Voix</b></td><td>SC 1100 si la pièce est traitée, sinon e835-S</td><td>—</td></tr>
+        <tr><td><b>Acoustique</b></td><td>SC 1100 vers la 14ᵉ case</td><td>e835-S ou Q4 vers la caisse (optionnel)</td></tr>
+      </tbody>
+    </table></div>
+    <div class="two" style="margin-top:12px">
+      <div><h4>Le Sennheiser e835-S pour la voix</h4><ul>
+        <li>Micro dynamique : il capte beaucoup moins la pièce que le SC 1100. Dans une chambre non traitée ou pour les passages criés, il sonnera souvent <b>mieux</b>.</li>
+        <li>Chante tout près, à 3–5 cm, presque contre l'anti-pop.</li>
+        <li>Vérifie que l'interrupteur est sur ON avant la prise.</li>
+        <li>Essaie les deux micros sur un refrain, garde le meilleur.</li>
+      </ul></div>
+      <div><h4>Plus tard, pour aller plus loin</h4><ul>
+        <li>Une carte son à <b>8 entrées</b> te permettrait d'utiliser toute ta mallette t.bone : un micro par fût, chacun sur sa piste.</li>
+        <li>D'ici là, les 2 micros suffisent largement pour un bon son.</li>
+      </ul></div>
+    </div>
+  </article>
+
+  <article class="rec" id="f-rec-2amps"><h3>🔊 Guitares : la vraie méthode Finn avec tes 2 Samson Q4</h3>
+    <div class="sig"><div class="blk"><b>Guitare</b></div><span class="arr">→</span><div class="blk"><b>Boîtier ABY isolé</b>sépare le signal en deux, comme le boîtier Mesa de Finn <span class="t d">★</span></div><span class="arr">→</span><div class="blk"><b>Mustang IV</b>+ Samson Q4 n°1</div><span class="arr">+</span><div class="blk"><b>Katana Mini</b>+ Samson Q4 n°2</div><span class="arr">→</span><div class="blk"><b>2 pistes</b>dans Bitwig, mélangées au mix</div></div>
+    <ul>
+      <li>Finn faisait passer une même guitare dans deux amplis en même temps <span class="t d">★</span>. Avec tes deux amplis et tes deux Q4, tu peux faire exactement ça.</li>
+      <li>Règle les deux amplis <b>différemment</b> : un plus gros et grave (Mustang), un plus mordant (Katana Mini). Le mélange donne un son plus large qu'un seul ampli.</li>
+      <li>Prends un boîtier ABY avec <b>isolation (transformateur)</b> : sans ça, deux amplis branchés ensemble font souvent un bourdonnement.</li>
+      <li>Les deux Q4 à la même distance de leur grille, puis vérifie la phase entre les deux pistes comme pour la batterie.</li>
+      <li>Ton e835-S est un micro de chant : il marche aussi devant un ampli, mais les deux Q4 sont le meilleur duo pour ça. Garde l'e835-S pour la voix.</li>
+    </ul>
+  </article>
+
+  <article class="rec" id="f-rec-kit"><h3>🥁 La batterie en détail : BD 25 Beta + un EM 81 au-dessus de l'épaule</h3>
+    <p class="small" style="margin:4px 0 10px">C'est une technique connue, proche des méthodes « Glyn Johns » et « Recorderman » : un micro sur la grosse caisse, un cardioïde qui voit tout le kit depuis l'épaule du batteur. Bien placée, elle donne une batterie étonnamment équilibrée. <span class="t p">○</span></p>
+    <div class="two">
+      <div>
+        <svg viewBox="0 0 360 320" role="img" aria-label="Kit vu de dessus : grosse caisse au centre, caisse claire à gauche, micro de grosse caisse devant la grosse caisse, micro cardioïde au-dessus de l'épaule droite du batteur, pointé vers la caisse claire, à 80 cm." style="width:100%;height:auto;background:var(--pan);border-radius:14px">
+          <text x="180" y="18" text-anchor="middle" font-size="12" fill="var(--mut)" font-family="Inter,sans-serif">vu de dessus, le batteur est en bas</text>
+          <ellipse cx="180" cy="120" rx="46" ry="34" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/><text x="180" y="124" text-anchor="middle" font-size="12" font-family="Inter,sans-serif" fill="var(--ink)">grosse caisse</text>
+          <circle cx="118" cy="190" r="24" fill="var(--bg)" stroke="var(--v)" stroke-width="3"/><text x="118" y="194" text-anchor="middle" font-size="11" font-family="Inter,sans-serif" fill="var(--v)" font-weight="600">CC</text>
+          <circle cx="150" cy="88" r="16" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.5"/><text x="150" y="92" text-anchor="middle" font-size="10" font-family="Inter,sans-serif">tom</text>
+          <circle cx="210" cy="88" r="16" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.5"/><text x="210" y="92" text-anchor="middle" font-size="10" font-family="Inter,sans-serif">tom</text>
+          <circle cx="250" cy="190" r="26" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.5"/><text x="250" y="194" text-anchor="middle" font-size="10" font-family="Inter,sans-serif">tom basse</text>
+          <circle cx="72" cy="160" r="20" fill="none" stroke="var(--mut)" stroke-width="1.5" stroke-dasharray="3 3"/><text x="72" y="164" text-anchor="middle" font-size="10" font-family="Inter,sans-serif" fill="var(--mut)">charley</text>
+          <circle cx="110" cy="58" r="28" fill="none" stroke="var(--mut)" stroke-width="1.5" stroke-dasharray="3 3"/><text x="110" y="40" text-anchor="middle" font-size="10" font-family="Inter,sans-serif" fill="var(--mut)">crash</text>
+          <circle cx="270" cy="70" r="30" fill="none" stroke="var(--mut)" stroke-width="1.5" stroke-dasharray="3 3"/><text x="270" y="50" text-anchor="middle" font-size="10" font-family="Inter,sans-serif" fill="var(--mut)">ride</text>
+          <circle cx="180" cy="262" r="22" fill="var(--line)"/><text x="180" y="266" text-anchor="middle" font-size="11" font-family="Inter,sans-serif">batteur</text>
+          <rect x="172" y="64" width="16" height="22" rx="4" fill="var(--g)"/><text x="168" y="58" text-anchor="end" font-size="11" font-family="Inter,sans-serif" fill="var(--g)" font-weight="600">micro GC</text>
+          <circle cx="232" cy="248" r="10" fill="var(--v)"/><text x="246" y="252" font-size="11" font-family="Inter,sans-serif" fill="var(--v)" font-weight="600">statique</text>
+          <text x="246" y="266" font-size="10" font-family="Inter,sans-serif" fill="var(--mut)">épaule droite</text>
+          <path d="M226 240 L130 198" stroke="var(--v)" stroke-width="2" stroke-dasharray="6 4"/><text x="150" y="232" font-size="11" font-family="Inter,sans-serif" fill="var(--v)">≈ 80 cm</text>
+          <path d="M226 240 L190 150" stroke="var(--g)" stroke-width="1.5" stroke-dasharray="2 4"/>
+        </svg>
+        <p class="small" style="margin:6px 0 0">Le statique vise la caisse claire. Sa ligne pointillée verte « regarde » aussi la batte de la grosse caisse.</p>
+      </div>
+      <div><h4>Pas à pas</h4><ol style="margin:0;padding-left:20px">
+        <li><b>D'abord le kit</b>. Accorde les fûts, peaux pas trop vieilles. Pose un petit oreiller ou une couverture dans la grosse caisse, qui touche juste la peau de frappe : ça enlève le « boing ». Sur la caisse claire, un bout de scotch ou un gel s'il y a trop de résonance. Finn changeait de caisse claire : essaie celles que tu as.</li>
+        <li><b>Micro de grosse caisse</b> (BD 25 Beta) :
+          <ul>
+            <li>si la peau de devant a un trou : micro dedans, à 10–15 cm de la batte = plus de clic (le son pop punk). Plus loin de la batte = plus de « boum ».</li>
+            <li>sans trou : devant la peau, à 5–10 cm, un peu à côté du centre.</li>
+          </ul></li>
+        <li><b>Un EM 81 (ou le SC 1100 en cardioïde) au-dessus de l'épaule droite</b> du batteur (côté tom basse), un peu au-dessus de sa tête, pointé vers le centre de la caisse claire, à environ <b>80 cm</b> de celle-ci. C'est la distance qu'utilise la méthode Recorderman, et le micro « voit » aussi la grosse caisse.</li>
+        <li><b>L'équilibre se règle en bougeant ce micro</b>, pas au mix :
+          <ul>
+            <li>trop de cymbales → descends-le un peu, ou tourne-le vers la caisse claire ;</li>
+            <li>pas assez de toms → recule-le légèrement vers le centre du kit ;</li>
+            <li>trop de charleston → pointe-le moins vers la gauche.</li>
+          </ul>Fais jouer le batteur 20 secondes, écoute au casque, bouge de 10 cm, recommence.</li>
+        <li><b>La phase</b> : le son de la grosse caisse arrive un peu plus tard dans le cardioïde que dans le micro GC. Mélangés, ils peuvent s'annuler, et la grosse caisse devient maigre. Dans Bitwig, écoute les deux pistes ensemble, puis inverse la polarité de la piste GC (bouton Ø dans le Tool ou l'EQ). Garde la version où la grosse caisse est la plus grosse. Pour aller plus loin, décale la piste GC de 1 à 3 ms plus tard (zoom au maximum, aligne les deux attaques).</li>
+        <li><b>Les niveaux</b> : fais taper le batteur aussi fort qu'au refrain. Crêtes à −10 dB sur les deux pistes. La grosse caisse monte très vite : garde de la marge.</li>
+        <li><b>Le jeu</b> : avec 2 micros, le batteur fait le mixage avec ses mains. Caisse claire et grosse caisse franches, cymbales un peu moins fort que d'habitude : c'est ce qui donne une batterie claire.</li>
+        <li><b>La pièce</b> : le micro d'épaule entend aussi la pièce. Dans une petite pièce, mets des couvertures sur les murs proches et évite les coins. Une pièce plus grande et un peu vivante, c'est l'ambiance que Finn cherchait.</li>
+      </ol>
+      <p class="warn">Dans Punk Studio : choisis « Grosse caisse » pour la piste GC et « Batterie (stéréo) » pour le cardioïde. L'outil traitera le cardioïde comme le son du kit entier.</p></div>
+    </div>
+  </article>
+
+  <article class="rec" id="f-rec-order"><h3>L'ordre de la session <span class="t p">○</span></h3>
+    <div class="steps" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr))">
+      <div class="st"><b>Piste guide</b><span>Click + annonces de sections + guitare et voix témoins.</span></div>
+      <div class="st"><b>Batterie</b><span>MIDI dans MT Power, calée sur la guide.</span></div>
+      <div class="st"><b>Basse</b><span>Sur la batterie, pas sur la guide.</span></div>
+      <div class="st"><b>Guitares rythmiques</b><span>Prise gauche, puis prise droite.</span></div>
+      <div class="st"><b>Riffs et solos</b><span>Quand le mur est en place.</span></div>
+      <div class="st"><b>Voix</b><span>Lead, puis doublures, puis chœurs.</span></div>
+    </div>
+    <p class="small" style="margin-top:8px">Pourquoi : chaque instrument se cale sur ceux d'avant. Une basse jouée sur une vraie batterie groove ; jouée sur un click seul, elle sonne raide.</p>
+  </article>
+
+  <article class="rec" id="f-rec-gtr"><h3>🔊 Guitares : le repiquage d'ampli</h3>
+    <div class="sig"><div class="blk"><b>Guitare</b>accordée avant chaque prise</div><span class="arr">→</span><div class="blk"><b>Katana Mini ou Mustang</b>gain moins fort que tu crois</div><span class="arr">→</span><div class="blk"><b>Samson Q4</b>collé à la grille</div><span class="arr">→</span><div class="blk"><b>Carte son</b>crêtes −10 dB</div><span class="arr">→</span><div class="blk"><b>Bitwig</b>une piste mono</div></div>
+    <div class="two">
+      <div><h4>Chez Finn</h4><ul>
+        <li>Plusieurs amplis <b>en même temps</b> sur chaque prise. <span class="t d">★</span></li>
+        <li>Micros ruban Royer sur deux baffles Marshall. <span class="t d">★</span></li>
+        <li>Plus de 100 guitares, une dizaine choisies selon le morceau. <span class="t d">★</span></li>
+        <li>Deux micros par ampli (un ruban et un statique), mélangés. <span class="t r">◇</span></li>
+      </ul></div>
+      <div><h4>Chez toi, pas à pas</h4><ol style="margin:0;padding-left:20px">
+        <li><b>Placement du Q4</b> : collé à la grille (1 à 3 cm), visé entre le centre du haut-parleur et son bord. Au centre : plus brillant et agressif. Vers le bord : plus rond et sombre. Bouge de 1 cm, réécoute : ça change beaucoup.</li>
+        <li><b>Le gain de l'ampli</b> : moins de saturation que pour jouer seul. Empilée à 4, une guitare très saturée devient une bouillie. Le « mur » vient du doublage, pas de la disto. <span class="t p">○</span></li>
+        <li><b>Le volume de l'ampli</b> : assez fort pour que le haut-parleur « travaille ». Le Katana Mini (4 pouces) sonne petit : pour les prises définitives, prends le Mustang (2 x 12 pouces).</li>
+        <li><b>Deux sources à la fois</b> (la version maison de Finn) : sur le Katana Mini, enregistre en même temps le Q4 devant le haut-parleur et la sortie casque/enregistrement, sur 2 pistes. Tu les mélangeras au mix.</li>
+        <li><b>Deux micros sur le même ampli</b> (Q4 + SC 1100) : mets les deux capsules à <b>la même distance</b> de la grille. Sinon, mélangés, ils s'annulent en partie et le son devient creux. Écoute les deux ensemble, puis inverse la phase d'un des deux : garde la version la plus grosse.</li>
+        <li><b>Le doublage</b> : rejoue la partie une deuxième fois, pour de vrai. Pas de copier-coller : ce sont les petites différences qui font la largeur. Change même un réglage d'ampli ou de micro de guitare entre les deux. <span class="t r">◇</span></li>
+        <li><b>Prise directe de secours</b> <span class="t p">○</span> : si ta carte son le permet, enregistre aussi la guitare en direct (DI) sur une 3ᵉ piste. Tu pourras la repasser dans Amped plus tard si le son d'ampli ne te plaît pas.</li>
+      </ol>
+      <p class="warn">Le piège classique : trop de gain et trop de grave sur l'ampli. Au mix, on passe alors son temps à couper. Règle l'ampli un peu « maigre » quand tu l'écoutes seul : il sera parfait dans le mix.</p></div>
+    </div>
+  </article>
+
+  <article class="rec" id="f-rec-bass"><h3>🎸 Basse</h3>
+    <div class="sig"><div class="blk"><b>Basse</b>cordes pas trop vieilles</div><span class="arr">→</span><div class="blk"><b>Carte son (entrée instrument)</b>son direct, propre</div><span class="arr">→</span><div class="blk"><b>Bitwig</b>B.O.D. ajouté après</div></div>
+    <ul>
+      <li>Enregistre la basse <b>propre</b>, sans le B.O.D. à l'enregistrement : tu pourras changer le grain au mix sans rejouer. <span class="t p">○</span></li>
+      <li>Joue au médiator, assez fort et régulier : c'est ce qui donne le claquement des basses pop punk. <span class="t p">○</span></li>
+      <li>Les médiums poussés et les aigus un peu coupés de Finn et Hoppus se font au mix (ou dans le B.O.D.), pas à la prise. <span class="t d">★</span></li>
+      <li>Si tu repiques un ampli de basse, garde quand même la piste directe en parallèle.</li>
+    </ul>
+  </article>
+
+  <article class="rec" id="f-rec-drums"><h3>🥁 Si la batterie est en MIDI (MT Power Drum Kit 2)</h3>
+    <ul>
+      <li>Finn essayait 12 caisses claires pour un album <span class="t d">★</span> : dans MT Power, essaie les sons de caisse claire disponibles avant d'enregistrer le reste.</li>
+      <li><b>Vélocité</b> : ne laisse pas tous les coups à 127. Accents à 110–127, coups normaux à 90–105, notes fantômes à 30–50. C'est ce qui rend la batterie jouée. <span class="t p">○</span></li>
+      <li><b>Charleston</b> : alterne un coup fort et un coup doux (par exemple 100 / 75).</li>
+      <li><b>Compression interne</b> : boutons COMPR éteints dans le Mixer de MT, c'est Bitwig qui s'en charge.</li>
+      <li><b>Export</b> : une piste par fût, avec la méthode des pistes dupliquées.</li>
+    </ul>
+  </article>
+
+  <article class="rec" id="f-rec-voc"><h3>🎤 Voix (t.bone SC 1100)</h3>
+    <div class="sig"><div class="blk"><b>Anti-pop</b>à 5 cm du micro</div><span class="arr">→</span><div class="blk"><b>SC 1100</b>cardioïde, 15–20 cm</div><span class="arr">→</span><div class="blk"><b>Carte son</b>alimentation 48 V, crêtes −10 dB</div><span class="arr">→</span><div class="blk"><b>Bitwig</b>sans effet à la prise</div></div>
+    <div class="two">
+      <div><h4>Chez Finn</h4><ul>
+        <li>Un préampli Martech MSS-10, très propre : moins d'EQ et de compression à rajouter ensuite. <span class="t d">★</span></li>
+        <li>La leçon : une bonne prise propre vaut mieux que dix plugins.</li>
+      </ul></div>
+      <div><h4>Chez toi, pas à pas</h4><ol style="margin:0;padding-left:20px">
+        <li><b>Mode</b> : sélecteur du SC 1100 sur <b>cardioïde</b> (le cœur), pas omni ni en 8 : il capte surtout ce qui est devant lui.</li>
+        <li><b>Distance</b> : 15 à 20 cm, une main ouverte entre ta bouche et le micro. Plus près = plus de grave (effet de proximité) et de « p » qui claquent.</li>
+        <li><b>La pièce</b> : un micro statique entend tout. Mets une couverture ou une couette derrière toi et sur les côtés. Ça enlève l'écho de la pièce, que l'EQ ne peut pas corriger.</li>
+        <li><b>Niveau</b> : chante le passage le plus fort pendant le réglage du gain. Crêtes vers −10 dB. Les cris des refrains montent vite : garde de la marge.</li>
+        <li><b>Debout</b>, pas assis : plus de souffle, plus d'énergie.</li>
+        <li><b>Les prises</b> : 3 prises complètes de la voix lead, tu choisiras les meilleurs morceaux. Puis les doublures des refrains (même mélodie, chantée à nouveau), puis les chœurs.</li>
+        <li><b>Dans le casque</b> : un peu de réverb seulement dans le retour casque, jamais sur la prise elle-même.</li>
+      </ol></div>
+    </div>
+  </article>
+
+  <article class="rec" id="f-rec-acou"><h3>🪕 Guitare acoustique (SC 1100)</h3>
+    <ul>
+      <li>Micro vers la jonction manche-caisse (14ᵉ case), à 20 cm, pointé vers la case. Devant la rosace, c'est le « boum » qui domine. <span class="t p">○</span></li>
+      <li>Cardioïde, pièce traitée comme pour la voix.</li>
+      <li>En pop punk, l'acoustique se double souvent elle aussi : une prise de chaque côté.</li>
+    </ul>
+  </article>
+</section>
+
+<section class="band" style="padding-top:0" id="f-lex"><h2>Le lexique en images</h2><p class="lead">Les mots qui reviennent partout, expliqués simplement.</p><div class="lex"><div class="lx"><svg viewBox="0 0 64 48" aria-hidden="true"><path d="M4 44 Q14 44 20 24 L60 24" stroke="var(--v)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/></svg><b>Low Cut (coupe-bas)</b><p>Enlève tout ce qui est sous une fréquence. Ça nettoie le grondement inutile. En dessous de la valeur : coupé. Au-dessus : intact.</p></div><div class="lx"><svg viewBox="0 0 64 48" aria-hidden="true"><path d="M4 24 L22 24 Q32 4 42 24 L60 24" stroke="var(--v)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/></svg><b>Bell (cloche)</b><p>Monte ou baisse une zone autour d'une fréquence. Comme une bosse ou un creux à un endroit précis.</p></div><div class="lx"><svg viewBox="0 0 64 48" aria-hidden="true"><path d="M4 24 L22 24 Q32 2 42 24 L60 24" stroke="var(--v)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M4 24 L14 24 Q32 14 50 24 L60 24" stroke="var(--g)" stroke-width="2" fill="none" stroke-dasharray="3 3"/></svg><b>Q (largeur)</b><p>La largeur de la cloche. Q grand (5) = étroit, très précis. Q petit (0,7) = large, doux. Pour corriger : étroit. Pour colorer : large.</p></div><div class="lx"><svg viewBox="0 0 64 48" aria-hidden="true"><path d="M4 30 L34 30 Q44 30 48 14 L60 14" stroke="var(--v)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/></svg><b>High Shelf (plateau aigu)</b><p>Monte ou baisse tout ce qui est au-dessus d'une fréquence, d'un bloc. Pour ajouter de l'air ou adoucir.</p></div><div class="lx"><svg viewBox="0 0 64 48" aria-hidden="true"><path d="M4 44 L60 4" stroke="var(--line)" stroke-width="2"/><path d="M4 44 L30 18 L60 10" stroke="var(--v)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M4 18 L60 18" stroke="var(--g)" stroke-width="2" fill="none" stroke-dasharray="3 3"/></svg><b>Seuil (Threshold)</b><p>Le niveau à partir duquel le compresseur agit. Plus tu le baisses, plus il travaille.</p></div><div class="lx"><svg viewBox="0 0 64 48" aria-hidden="true"><path d="M4 44 L30 18 L60 14" stroke="var(--v)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M30 18 L60 -10" stroke="var(--line)" stroke-width="2"/></svg><b>Ratio</b><p>La force de la compression au-dessus du seuil. 2:1 = doux, 4:1 = net, 10:1 et plus = écrasé.</p></div><div class="lx"><svg viewBox="0 0 64 48" aria-hidden="true"><rect x="6" y="10" width="10" height="34" rx="2" fill="var(--line)"/><rect x="6" y="10" width="10" height="9" rx="2" fill="var(--v)"/><text x="22" y="20" font-size="10" fill="var(--v)" font-family="Inter">−3 dB</text></svg><b>Réduction de gain (GR)</b><p>Ce que le compresseur enlève, affiché sur son vu-mètre. C'est CE chiffre qu'il faut viser, pas le seuil. « 3 dB de réduction » = l'aiguille descend de 3.</p></div><div class="lx"><svg viewBox="0 0 64 48" aria-hidden="true"><path d="M4 40 L10 40 L12 6 L18 22 L60 26" stroke="var(--v)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><rect x="10" y="4" width="6" height="38" fill="var(--g)" opacity=".2"/></svg><b>Attaque / Relâchement</b><p>Attaque = temps avant que le compresseur réagisse. Relâchement = temps avant qu'il lâche. Finn : attaque lente, relâchement rapide.</p></div><div class="lx"><svg viewBox="0 0 64 48" aria-hidden="true"><path d="M6 24 L24 24" stroke="var(--v)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M24 24 L40 12 M24 24 L40 36" stroke="var(--v)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><circle cx="48" cy="12" r="5" fill="var(--g)"/><circle cx="48" cy="36" r="5" fill="var(--v)"/></svg><b>Envoi (Send) et piste d'effet</b><p>Une copie du son part vers une piste qui ne contient qu'un effet (une réverb). Plusieurs instruments partagent la même réverb, et tu règles combien chacun en envoie.</p></div><div class="lx"><svg viewBox="0 0 64 48" aria-hidden="true"><path d="M4 16 L60 16" stroke="var(--v)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M4 32 L40 32 L60 32" stroke="var(--g)" stroke-width="5"/></svg><b>Compression parallèle</b><p>Tu mélanges le son normal et une copie très écrasée. Tu gardes le naturel et tu gagnes le punch. C'est la « batterie écrasée ».</p></div><div class="lx"><svg viewBox="0 0 64 48" aria-hidden="true"><circle cx="10" cy="24" r="5" fill="var(--v)"/><circle cx="32" cy="24" r="5" fill="var(--mut)"/><circle cx="54" cy="24" r="5" fill="var(--v)"/></svg><b>Panoramique (Pan)</b><p>La place gauche-droite. 100 % gauche, centre, 100 % droite. Finn : surtout les extrêmes et le centre.</p></div><div class="lx"><svg viewBox="0 0 64 48" aria-hidden="true"><path d="M4 30 L20 30 L20 10 L44 10 L44 30 L60 30" stroke="var(--v)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/></svg><b>Gate</b><p>Coupe le son quand il est trop faible. Sur un micro, ça enlève le bruit entre les coups ou les phrases.</p></div><div class="lx"><svg viewBox="0 0 64 48" aria-hidden="true"><path d="M4 34 Q20 34 30 14 Q40 34 60 34" stroke="var(--v)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="38" y="12" font-size="10" fill="var(--r)" font-family="Inter">sss</text></svg><b>De-esser</b><p>Un compresseur qui n'agit que sur les « s » qui sifflent (vers 5–9 kHz).</p></div><div class="lx"><svg viewBox="0 0 64 48" aria-hidden="true"><path d="M4 40 C14 40 16 8 32 8 C48 8 50 40 60 40" stroke="var(--v)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M4 40 C14 40 18 20 32 20 C46 20 50 40 60 40" stroke="var(--g)" stroke-width="2" fill="none" stroke-dasharray="3 3"/></svg><b>Pré-délai</b><p>Le petit temps avant que la réverb démarre. 15–30 ms : le son reste net devant, la réverb arrive juste derrière.</p></div><div class="lx"><svg viewBox="0 0 64 48" aria-hidden="true"><rect x="8" y="30" width="8" height="14" fill="var(--v)"/><rect x="20" y="20" width="8" height="24" fill="var(--v)"/><rect x="32" y="12" width="8" height="32" fill="var(--v)"/><rect x="44" y="6" width="8" height="38" fill="var(--r)"/></svg><b>dB, crête et LUFS</b><p>dB = volume. Crête = le pic le plus fort, ne jamais atteindre 0. LUFS = le volume ressenti du morceau entier (pop punk 2000 : environ −7).</p></div></div></section>
+
+<section class="band" style="padding-top:0">
+  <h2>L'ordre de mix <span class="t d">★</span></h2>
+  <div class="steps">
+    <div class="st"><b>Batterie</b><span>Avec son ambiance : la pièce, la plaque.</span></div>
+    <div class="st"><b>Voix</b><span>Posée par-dessus la batterie, à sa place, devant.</span></div>
+    <div class="st"><b>Basse</b><span>Réglée contre la grosse caisse : chacune son territoire.</span></div>
+    <div class="st"><b>Guitares</b><span>En dernier, autour de tout ça.</span></div>
+  </div>
+  <p class="small" style="margin-top:8px">Pourquoi cet ordre : en pop punk, batterie et voix portent le morceau. Si elles sont bonnes, les guitares trouvent leur place autour. Dans l'autre sens, on noie tout.</p>
+</section>
+
+<section class="band" style="padding-top:0">
+  <h2>La signature : attaque lente, relâchement rapide <span class="t d">★</span></h2>
+  <div class="comp">
+    <div>
+      <p><b>L'attaque</b>, c'est le temps que met le compresseur à réagir. <b>Lente</b>, elle laisse passer le premier coup (le « tac » de la caisse claire, le médiator) avant d'écraser.</p>
+      <p><b>Le relâchement</b>, c'est le temps qu'il met à lâcher. <b>Rapide</b>, il relâche tout de suite après : le son « respire » en rythme, ça pompe et ça pousse.</p>
+      <p class="small" style="margin:0">Sur un CLA-76 ou un UADx 1176 : attaque sur <b>1</b> (la plus lente), release sur <b>7</b> (le plus rapide). Attention, c'est l'inverse de l'intuition.</p>
+    </div>
+    <svg viewBox="0 0 360 190" role="img" aria-label="Un coup de caisse claire : le début passe intact, puis le compresseur baisse le reste et relâche vite.">
+      <text x="12" y="20" font-size="12" fill="var(--mut)" font-family="Inter,sans-serif">volume</text>
+      <path d="M20 170 L40 170 L46 30 L60 70 L100 100 L160 120 L230 140 L340 160" fill="none" stroke="var(--mut)" stroke-width="2" stroke-dasharray="5 4"/>
+      <path d="M20 170 L40 170 L46 30 L60 70 L72 112 L110 124 L160 132 L230 146 L340 162" fill="none" stroke="var(--v)" stroke-width="3" stroke-linejoin="round"/>
+      <rect x="44" y="24" width="20" height="150" fill="var(--g)" opacity=".15"/>
+      <text x="40" y="188" font-size="11" fill="var(--g)" font-family="Inter,sans-serif" font-weight="600">attaque : le coup passe</text>
+      <text x="190" y="110" font-size="11" fill="var(--v)" font-family="Inter,sans-serif" font-weight="600">compressé</text>
+      <text x="200" y="48" font-size="11" fill="var(--mut)" font-family="Inter,sans-serif">pointillés = sans compresseur</text>
+    </svg>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0" id="f-bw">
+  <h2>Les gestes de base dans Bitwig</h2>
+  <div class="bw">
+    <b>Créer une piste d'effet (pour la plaque, le slap, la batterie écrasée)</b>
+    <ol><li>Clic droit dans la liste des pistes → <b>Ajouter une piste d'effet</b>. Renomme-la (« Plaque »).</li>
+    <li>Pose le plugin dessus (VintageVerb) et mets son <span class="knob">Mix</span> à <b>100 %</b> : la piste d'effet ne doit renvoyer QUE l'effet.</li>
+    <li>Sur chaque instrument, en bas à gauche dans <b>Sends</b>, un bouton par piste d'effet apparaît : tourne-le pour régler combien il en envoie.</li></ol>
+  </div>
+  <div class="bw">
+    <b>La compression parallèle (« Batterie écrasée »)</b>
+    <ol><li>Crée une piste d'effet « Batterie écrasée » avec un <b>CLA-76</b> ou un <b>dbx 160</b> réglé très fort.</li>
+    <li>Envoie grosse caisse, caisse claire et toms vers elle (Sends à 0 dB).</li>
+    <li>Baisse complètement son fader, lance la lecture, puis remonte-le jusqu'à <b>sentir</b> la batterie grossir. Quand tu <b>entends</b> l'écrasement, redescends d'un cran.</li></ol>
+  </div>
+  <div class="bw">
+    <b>Faire un groupe</b>
+    <ol><li>Sélectionne les pistes (Ctrl + clic) → clic droit → <b>Grouper</b>.</li>
+    <li>Le plugin posé sur le groupe agit sur toutes les pistes ensemble : c'est là que va le SSL G-Master de la batterie.</li></ol>
+  </div>
+  <p class="warn">L'ordre des plugins compte : de haut en bas dans la chaîne, le son passe dans le premier, puis le deuxième… Respecte l'ordre des blocs de chaque fiche.</p>
+</section>
+
+<section class="band" style="padding-top:0" id="f-ins">
+  <h2>Instrument par instrument</h2>
+  <nav class="nav" aria-label="Instruments">
+    <a href="#f-kick">Grosse caisse</a><a href="#f-snare">Caisse claire</a><a href="#f-toms">Toms et cymbales</a><a href="#f-room">Pièce et bus batterie</a><a href="#f-bass">Basse</a><a href="#f-gtr">Guitares rythmiques</a><a href="#f-lead">Riff et solo</a><a href="#f-voc">Voix</a><a href="#f-bv">Doublures et chœurs</a><a href="#f-mix">Bus mix</a>
+  </nav>
+
+  <article class="ins" id="f-kick"><h3><i>🥁</i>Grosse caisse</h3>
+    <div class="two">
+      <div><h4>Chez Finn</h4><ul>
+        <li>Un compresseur dbx 160 réglé <b>très léger</b> : à peine ½ à 1 dB de réduction. <span class="t d">★</span></li>
+        <li>Puis un <b>deuxième étage</b> qui compresse fort. <span class="t d">★</span></li>
+        <li>Sur l'album de 2003 : micros dedans et devant la grosse caisse mélangés, puis un compresseur de bus. <span class="t d">★</span></li>
+        <li>Un 1176 en parallèle pour le punch. <span class="t r">◇</span></li>
+      </ul></div>
+      <div><h4>Ta chaîne dans Bitwig</h4><div class="chain">
+        <div class="blk"><b>Pro-Q 3</b>Low Cut 30 Hz, creuse le carton vers 400 Hz, clic vers 4 kHz</div><span class="arr">→</span>
+        <div class="blk"><b>Scheps 73</b>un peu de « boum » vers 60 Hz, couleur Neve</div><span class="arr">→</span>
+        <div class="blk"><b>dbx 160 (Waves)</b>~1 dB de réduction, pas plus</div><span class="arr">→</span>
+        <div class="blk fx"><b>Envoi « Batterie écrasée »</b>le 2ᵉ étage, en parallèle</div>
+      </div>
+      <p class="ear">À l'oreille : coupe la batterie écrasée puis rallume-la. Le kick devient « plus gros » sans être plus fort, c'est ça le punch.</p></div>
+    </div>
+  <details class="how"><summary>Réglages pas à pas</summary><ol><li><b class="pl">Pro-Q 3</b> : clique sur la courbe pour créer un point. Clic droit sur le point → forme <span class="knob">Low Cut</span>, fréquence 30 Hz, pente 24 dB/oct.<span class="why">Sous 30 Hz il n'y a que du grondement que tes enceintes ne jouent même pas.</span></li><li><b class="pl">Pro-Q 3</b> : deuxième point en <span class="knob">Bell</span> à 400 Hz, −2 à −4 dB, Q 1,4 (molette de la souris pour changer le Q).<span class="why">Le « carton » : c'est ce qui rend une grosse caisse molle. Balaye entre 300 et 550 Hz, garde l'endroit où ça sonne le plus « boîte ».</span></li><li><b class="pl">Pro-Q 3</b> : troisième point <span class="knob">Bell</span> à 4 kHz, +2 dB, Q 1,2.<span class="why">Le clic de la batte : c'est lui qui fait entendre la grosse caisse à travers les guitares.</span></li><li><b class="pl">Scheps 73</b> : bande grave sur 60 Hz, +2 à +3 dB.<span class="why">Le « boum ». Sur un EQ type Neve, même un petit boost sonne gros et rond.</span></li><li><b class="pl">dbx 160 (Waves)</b> : tourne <span class="knob">Threshold</span> vers le bas jusqu'à ce que le vu-mètre bouge d'environ 1 dB sur les coups. <span class="knob">Compression</span> vers 4:1. Compense avec <span class="knob">Output</span> si le niveau baisse.<span class="why">C'est la recette Finn : la piste est à peine touchée. Le punch vient de l'étage parallèle.</span></li><li><b class="pl">Sends</b> : envoi « Batterie écrasée » à 0 dB.<span class="why">Le deuxième étage, celui qui écrase fort.</span></li></ol></details>
+  </article>
+
+  <article class="ins" id="f-snare"><h3><i>🪘</i>Caisse claire</h3>
+    <div class="two">
+      <div><h4>Chez Finn</h4><ul>
+        <li>Même recette que la grosse caisse : dbx 160 léger, puis 2ᵉ étage fort. <span class="t d">★</span></li>
+        <li><b>Une plaque EMT 250 sur la caisse claire</b>, « un standard depuis toujours » sur ses mixes. <span class="t d">★</span></li>
+        <li>12 caisses claires essayées pour <i>Enema of the State</i> : il choisissait le son à la source. <span class="t d">★</span></li>
+        <li>Gate fort sur le micro du dessous, calé sur le tempo. <span class="t r">◇</span></li>
+      </ul></div>
+      <div><h4>Ta chaîne dans Bitwig</h4><div class="chain">
+        <div class="blk"><b>Pro-Q 3</b>Low Cut 80 Hz, corps vers 200 Hz, creuse 600 Hz, crack vers 4 kHz</div><span class="arr">→</span>
+        <div class="blk"><b>dbx 160 (Waves)</b>~1 dB</div><span class="arr">→</span>
+        <div class="blk fx"><b>Batterie écrasée</b>en parallèle</div><span class="arr">→</span>
+        <div class="blk fx"><b>VintageVerb</b>mode Plate, couleur 1970s, 1,2–1,8 s, pré-délai 15 ms</div>
+      </div>
+      <p class="ear">À l'oreille : la plaque ne doit pas s'entendre comme une réverb, mais tu dois sentir qu'elle manque quand tu la coupes.</p></div>
+    </div>
+  <details class="how"><summary>Réglages pas à pas</summary><ol><li><b class="pl">Pro-Q 3</b> : <span class="knob">Low Cut</span> 80 Hz, puis <span class="knob">Bell</span> +1 à +2 dB vers 200 Hz (Q 1,4).<span class="why">Le corps de la caisse claire, son « poc » épais.</span></li><li><b class="pl">Pro-Q 3</b> : <span class="knob">Bell</span> −1,5 à −3 dB vers 600 Hz (Q 1,6), puis +2 dB vers 4 kHz.<span class="why">600 Hz = le son « boîte de conserve ». 4 kHz = le crack qui claque.</span></li><li><b class="pl">dbx 160 (Waves)</b> : <span class="knob">Threshold</span> pour ~1 dB de réduction, <span class="knob">Compression</span> 4:1.<span class="why">Même principe que la grosse caisse.</span></li><li><b class="pl">VintageVerb (piste « Plaque »)</b> : <span class="knob">Mode</span> Plate, <span class="knob">Color</span> 1970s, <span class="knob">Decay</span> 1,2 à 1,8 s, <span class="knob">PreDelay</span> 15 ms, <span class="knob">Low Cut</span> ~300 Hz, <span class="knob">Mix</span> 100 %.<span class="why">La plaque EMT 250 de Finn était une réverb numérique de cette époque. Le Low Cut évite que la réverb noie le grave.</span></li><li><b class="pl">Sends</b> : envoi « Plaque » vers −12 dB, puis ajuste : tu ne dois pas l'entendre comme une réverb, mais elle doit manquer quand tu la coupes.<span class="why"></span></li></ol></details>
+  </article>
+
+  <article class="ins" id="f-toms"><h3><i>🎶</i>Toms et cymbales</h3>
+    <div class="two">
+      <div><h4>Chez Finn</h4><ul>
+        <li>Toms passés dans un BBE Sonic Maximizer pour l'attaque. <span class="t r">◇</span></li>
+        <li>Les cymbales servent surtout de brillance : le corps de la batterie vient des micros de près et de la pièce. <span class="t p">○</span></li>
+      </ul></div>
+      <div><h4>Ta chaîne dans Bitwig</h4><div class="chain">
+        <div class="blk"><b>Pro-Q 3 (toms)</b>creuse 300–600 Hz, attaque vers 4 kHz</div><span class="arr">→</span>
+        <div class="blk"><b>CLA-76</b>3 dB, égalise les coups</div>
+      </div><div class="chain" style="margin-top:6px">
+        <div class="blk"><b>Pro-Q 3 (cymbales)</b>Low Cut ~180 Hz, adoucis 3 kHz s'ils piquent</div><span class="arr">→</span>
+        <div class="blk"><b>PuigTec EQP-1A</b>un peu d'air à 10–12 kHz</div>
+      </div>
+      <p class="ear">À l'oreille : sur un roulement de toms, chaque coup doit avoir son attaque, pas une bouillie grave.</p></div>
+    </div>
+  <details class="how"><summary>Réglages pas à pas</summary><ol><li><b class="pl">Pro-Q 3</b> : <span class="knob">Low Cut</span> 60 Hz, <span class="knob">Bell</span> −3 dB vers 450 Hz (Q 1,4), +2,5 dB vers 4 kHz.<span class="why">Les toms sont souvent boueux : on creuse le milieu et on rend l'attaque.</span></li><li><b class="pl">CLA-76</b> : <span class="knob">Attack</span> sur 3, <span class="knob">Release</span> sur 5, ratio 4, monte <span class="knob">Input</span> jusqu'à ~3 dB de réduction.<span class="why">Égalise les coups d'un roulement.</span></li><li><b class="pl">Pro-Q 3 (cymbales)</b> : <span class="knob">Low Cut</span> 180 Hz, éventuellement −2 dB vers 3 kHz si ça pique.<span class="why">Les cymbales n'ont rien à faire dans le grave.</span></li><li><b class="pl">PuigTec EQP-1A (cymbales)</b> : <span class="knob">High Frequency</span> 10 ou 12 kHz, <span class="knob">Boost</span> 2 à 3.<span class="why">De l'air sans dureté.</span></li></ol></details>
+  </article>
+
+  <article class="ins" id="f-room"><h3><i>🏠</i>Pièce et bus batterie</h3>
+    <div class="two">
+      <div><h4>Chez Finn</h4><ul>
+        <li>Des micros d'ambiance dans la pièce : la batterie « avec son ambiance », c'est l'étape 1 de son mix. <span class="t d">★</span></li>
+        <li>Sur l'album de 2003, un SPL Transient Designer sur une des pièces. <span class="t d">★</span></li>
+        <li>Pièce écrasée au 1176 et glissée sous le kit. <span class="t p">○</span></li>
+      </ul></div>
+      <div><h4>Ta chaîne dans Bitwig</h4><div class="chain">
+        <div class="blk fx"><b>Valhalla Room</b>MT Power n'a pas de micro de pièce : petite pièce, 0,4–0,6 s</div><span class="arr">→</span>
+        <div class="blk"><b>CLA-76</b>ratio All, attaque 1, release 7 : écrasé</div><span class="arr">→</span>
+        <div class="blk"><b>Transient Control (Bitwig)</b>un peu plus d'attaque, comme le SPL</div>
+      </div><div class="chain" style="margin-top:6px">
+        <div class="blk"><b>Groupe batterie : SSL G-Master</b>attaque 30 ms, release Auto, ratio 4, 1–2 dB</div>
+      </div>
+      <p class="ear">À l'oreille : monte la pièce jusqu'à l'entendre, puis redescends d'un cran. Elle doit grossir la batterie, pas la noyer.</p></div>
+    </div>
+  <details class="how"><summary>Réglages pas à pas</summary><ol><li><b class="pl">Valhalla Room (piste d'effet « Pièce »)</b> : petite pièce, <span class="knob">Decay</span> 0,4 à 0,6 s, <span class="knob">Mix</span> 100 %.<span class="why">MT Power n'a pas de micro d'ambiance : on en recrée un.</span></li><li><b class="pl">CLA-76 (après la Room)</b> : ratio <span class="knob">All</span> (tous les boutons), <span class="knob">Attack</span> 1, <span class="knob">Release</span> 7, <span class="knob">Input</span> haut.<span class="why">On écrase la pièce : elle « respire » en rythme, c'est le son des batteries de cette époque.</span></li><li><b class="pl">Transient Control (Bitwig)</b> : monte un peu <span class="knob">Attack</span>.<span class="why">Comme le SPL Transient Designer de l'album de 2003 : la pièce garde du mordant.</span></li><li><b class="pl">SSL G-Master (sur le groupe batterie)</b> : <span class="knob">Attack</span> 30, <span class="knob">Release</span> Auto, <span class="knob">Ratio</span> 4, baisse <span class="knob">Threshold</span> jusqu'à 1–2 dB sur l'aiguille.<span class="why">Colle tout le kit ensemble.</span></li></ol></details>
+  </article>
+
+  <article class="ins" id="f-bass"><h3><i>🎸</i>Basse</h3>
+    <div class="two">
+      <div><h4>Chez Finn</h4><ul>
+        <li>Le son réglé avec Mark Hoppus : <b>médiums poussés, grave punchy, un peu moins d'aigus</b>. <span class="t d">★</span></li>
+        <li>Une Fender Precision achetée en pleine session d'<i>Enema of the State</i>. <span class="t d">★</span></li>
+        <li>Grosse caisse et basse chacune sur leur territoire. <span class="t d">★</span></li>
+      </ul></div>
+      <div><h4>Ta chaîne dans Bitwig</h4><div class="chain">
+        <div class="blk"><b>TSE B.O.D.</b>le grain, sur une copie ; garde une copie propre pour le grave</div><span class="arr">→</span>
+        <div class="blk"><b>Pro-Q 3</b>Low Cut 35 Hz, creux de 2–3 dB sur le boum du kick, médiums +3 dB vers 900 Hz, aigus −2 dB</div><span class="arr">→</span>
+        <div class="blk"><b>UADx LA-2A</b>~4 dB, toutes les notes au même niveau</div>
+      </div>
+      <p class="ear">À l'oreille : écoute sur ton téléphone. Si tu n'entends plus la basse, il manque des médiums, pas du grave.</p></div>
+    </div>
+  <details class="how"><summary>Réglages pas à pas</summary><ol><li><b class="pl">Copie de piste</b> : duplique ta basse (Ctrl+D). Sur la copie 1 : B.O.D. Sur la copie 2 : rien.<span class="why">La copie propre garde un grave solide, le B.O.D. donne le grain. Tu mélanges les deux au fader.</span></li><li><b class="pl">TSE B.O.D.</b> : <span class="knob">Drive</span> assez bas, <span class="knob">Blend</span> vers 50 %, <span class="knob">Presence</span> moyen.<span class="why">Le grain dans les médiums, pas une grosse disto.</span></li><li><b class="pl">Pro-Q 3 (sur le groupe basse)</b> : <span class="knob">Low Cut</span> 35 Hz, <span class="knob">Bell</span> −2 à −3 dB, Q 2, pile sur le « boum » de ta grosse caisse (la fiche basse de l'onglet Mix te donne la fréquence).<span class="why">Grosse caisse et basse : chacune son territoire (Finn).</span></li><li><b class="pl">Pro-Q 3</b> : <span class="knob">Bell</span> +3 dB vers 900 Hz (Q 1), <span class="knob">High Shelf</span> −2,5 dB dès 4 kHz.<span class="why">Médiums poussés, un peu moins d'aigus : le son Hoppus-Finn.</span></li><li><b class="pl">UADx LA-2A</b> : <span class="knob">Peak Reduction</span> jusqu'à ~4 dB sur l'aiguille, puis <span class="knob">Gain</span> pour retrouver le niveau.<span class="why">Toutes les notes au même niveau, sans tuer le claquement du médiator.</span></li></ol></details>
+  </article>
+
+  <article class="ins" id="f-gtr"><h3><i>🔊</i>Guitares rythmiques</h3>
+    <div class="two">
+      <div><h4>Chez Finn</h4><ul>
+        <li>Plusieurs amplis <b>en même temps</b> sur chaque prise. <span class="t d">★</span></li>
+        <li>Micros ruban Royer sur deux baffles Marshall pour <i>Enema of the State</i>. <span class="t d">★</span></li>
+        <li>Plus de 100 guitares, dont 10 à 12 utilisées en session. <span class="t d">★</span></li>
+        <li>Deux prises jouées, une à fond à gauche, une à fond à droite. <span class="t r">◇</span></li>
+        <li>Un Pultec sur les guitares. <span class="t r">◇</span></li>
+      </ul></div>
+      <div><h4>Ta chaîne dans Bitwig</h4><div class="chain">
+        <div class="blk"><b>Pro-Q 3</b>Low Cut 80–90 Hz, creuse la boue vers 300 Hz, petit creux étroit vers 3,2 kHz pour la voix</div><span class="arr">→</span>
+        <div class="blk"><b>Scheps 73</b>présence vers 1,8 kHz, couleur Neve</div><span class="arr">→</span>
+        <div class="blk"><b>PuigTec EQP-1A</b>optionnel, un peu de brillance</div>
+      </div>
+      <p class="ear">À l'oreille : coupe une des deux prises. Le mur s'effondre au milieu : c'est le doublage gauche/droite qui fait la largeur.</p></div>
+    </div>
+  <details class="how"><summary>Réglages pas à pas</summary><ol><li><b class="pl">Pro-Q 3</b> : <span class="knob">Low Cut</span> 80–90 Hz.<span class="why">En dessous, c'est la zone de la basse et de la grosse caisse.</span></li><li><b class="pl">Pro-Q 3</b> : <span class="knob">Bell</span> −1,5 dB vers 300 Hz (Q 1,2).<span class="why">La boue : 4 guitares saturées empilées gonflent énormément cette zone.</span></li><li><b class="pl">Pro-Q 3</b> : <span class="knob">Bell</span> −1 dB vers 3,2 kHz, Q 1,4 (étroit).<span class="why">Une petite place pour la voix, sans enlever le mordant.</span></li><li><b class="pl">Scheps 73</b> : bande médium vers 1,8 kHz (ou la valeur la plus proche), +1 à +2 dB.<span class="why">La zone où une guitare saturée « mord ».</span></li><li><b class="pl">Panoramique</b> : prise 1 à 100 % gauche, prise 2 à 100 % droite.<span class="why">Deux prises différentes jouées pour de vrai, pas une copie : c'est ça qui fait la largeur.</span></li></ol></details>
+  </article>
+
+  <article class="ins" id="f-lead"><h3><i>⚡</i>Riff et solo</h3>
+    <div class="two">
+      <div><h4>Chez Finn</h4><ul>
+        <li>Les parties mélodiques passent devant le mur sans le casser : un peu plus fortes, un peu plus de mordant. <span class="t p">○</span></li>
+        <li>Pendant un solo, on monte la guitare et on baisse légèrement les rythmiques. <span class="t p">○</span></li>
+      </ul></div>
+      <div><h4>Ta chaîne dans Bitwig</h4><div class="chain">
+        <div class="blk"><b>Pro-Q 3</b>Low Cut 120 Hz, +2 dB vers 2,5 kHz</div><span class="arr">→</span>
+        <div class="blk"><b>CLA-76</b>2 dB, égalise les notes</div><span class="arr">→</span>
+        <div class="blk fx"><b>ValhallaDelay</b>un écho discret sur les solos</div>
+      </div>
+      <p class="ear">À l'oreille : la riff doit se chanter. Si tu ne peux pas la fredonner en écoutant le mix, elle est trop basse.</p></div>
+    </div>
+  <details class="how"><summary>Réglages pas à pas</summary><ol><li><b class="pl">Pro-Q 3</b> : <span class="knob">Low Cut</span> 120 Hz, <span class="knob">Bell</span> +2 dB vers 2,5 kHz (Q 1).<span class="why">La riff laisse le grave aux rythmiques et prend la zone du mordant.</span></li><li><b class="pl">CLA-76</b> : <span class="knob">Attack</span> 3, <span class="knob">Release</span> 5, ratio 4, ~2 dB.<span class="why">Toutes les notes au même niveau.</span></li><li><b class="pl">Fader</b> : +3 dB par rapport aux rythmiques ; pendant le solo, automatise +4 à +6 dB.<span class="why">Dans Bitwig : bouton « A » de la piste → dessine la courbe de volume.</span></li><li><b class="pl">ValhallaDelay (envoi)</b> : sur les solos seulement : <span class="knob">Delay</span> 1/4 au tempo, <span class="knob">Feedback</span> 15 %, <span class="knob">Mix</span> 100 %.<span class="why">Un écho discret donne de l'ampleur au solo.</span></li></ol></details>
+  </article>
+
+  <article class="ins" id="f-voc"><h3><i>🎤</i>Voix lead</h3>
+    <div class="two">
+      <div><h4>Chez Finn</h4><ul>
+        <li>Deuxième étape du mix, juste après la batterie. <span class="t d">★</span></li>
+        <li>Un préampli Martech MSS-10 à la prise : moins d'EQ et de compression à rajouter ensuite. <span class="t d">★</span></li>
+        <li>Compression attaque lente, relâchement rapide. <span class="t d">★</span></li>
+        <li>Voix devant tout, doublée sur les refrains. <span class="t p">○</span></li>
+      </ul></div>
+      <div><h4>Ta chaîne dans Bitwig</h4><div class="chain">
+        <div class="blk"><b>Pro-Q 3</b>Low Cut 100 Hz, boue vers 250 Hz, présence vers 4 kHz</div><span class="arr">→</span>
+        <div class="blk"><b>CLA-76</b>attaque 1, release 7, ratio 4, ~3 dB</div><span class="arr">→</span>
+        <div class="blk"><b>UADx LA-2A</b>~3 dB de plus, doux</div><span class="arr">→</span>
+        <div class="blk"><b>Renaissance DeEsser</b>les « s »</div><span class="arr">→</span>
+        <div class="blk fx"><b>ValhallaDelay</b>slap 100 ms, Tape</div>
+      </div>
+      <p class="ear">À l'oreille : chaque mot doit se comprendre, même sur le refrain le plus chargé. Si un mot disparaît, c'est un mouvement de fader à cet endroit.</p></div>
+    </div>
+  <details class="how"><summary>Réglages pas à pas</summary><ol><li><b class="pl">Pro-Q 3</b> : <span class="knob">Low Cut</span> 100 Hz, <span class="knob">Bell</span> −2 dB vers 250 Hz, <span class="knob">Bell</span> +2 dB vers 4 kHz.<span class="why">On enlève la lourdeur (ton SC 1100 a du grave), on ajoute l'articulation.</span></li><li><b class="pl">CLA-76</b> : <span class="knob">Ratio</span> 4, <span class="knob">Attack</span> 1, <span class="knob">Release</span> 7, monte <span class="knob">Input</span> jusqu'à ~3 dB de réduction sur les phrases fortes. <span class="knob">Output</span> pour retrouver le niveau.<span class="why">Le premier étage attrape les pics. La recette Finn.</span></li><li><b class="pl">UADx LA-2A</b> : <span class="knob">Peak Reduction</span> pour ~3 dB de plus.<span class="why">Le deuxième étage, lent et doux, tient la voix stable.</span></li><li><b class="pl">Renaissance DeEsser</b> : <span class="knob">Frequency</span> entre 5 et 8 kHz (là où tes « s » sifflent), baisse <span class="knob">Threshold</span> jusqu'à 3–4 dB de réduction sur les « s » seulement.<span class="why">Les compresseurs font ressortir les « s » : on les calme après.</span></li><li><b class="pl">ValhallaDelay (piste « Slap »)</b> : <span class="knob">Mode</span> Tape, <span class="knob">Delay</span> 100 ms, <span class="knob">Feedback</span> 0–10 %, <span class="knob">Low Cut</span> 300 Hz, <span class="knob">High Cut</span> 4 kHz, <span class="knob">Mix</span> 100 %.<span class="why">Un seul écho court : la voix paraît plus grosse sans réverb qui noie.</span></li><li><b class="pl">Fader</b> : monte la voix plus que tu ne crois, puis automatise les mots qui disparaissent.<span class="why">En pop punk, chaque mot doit se comprendre.</span></li></ol></details>
+  </article>
+
+  <article class="ins" id="f-bv"><h3><i>👥</i>Doublures et chœurs</h3>
+    <div class="two">
+      <div><h4>Chez Finn</h4><ul>
+        <li>Doublures plus basses que la voix principale, à peine décalées. <span class="t p">○</span></li>
+        <li>Chœurs plus compressés et sans grave : un tapis derrière. <span class="t p">○</span></li>
+      </ul></div>
+      <div><h4>Ta chaîne dans Bitwig</h4><div class="chain">
+        <div class="blk"><b>Pro-Q 3</b>Low Cut 150 Hz, creuse 300 Hz</div><span class="arr">→</span>
+        <div class="blk"><b>CLA-2A</b>~6 dB</div><span class="arr">→</span>
+        <div class="blk fx"><b>VintageVerb</b>un peu plus que la voix lead</div>
+      </div>
+      <p class="ear">À l'oreille : coupe la voix principale, les chœurs seuls doivent sonner « derrière ». Rallume : ils doivent épaissir sans se faire remarquer.</p></div>
+    </div>
+  <details class="how"><summary>Réglages pas à pas</summary><ol><li><b class="pl">Pro-Q 3</b> : <span class="knob">Low Cut</span> 150 Hz, <span class="knob">Bell</span> −3 dB vers 300 Hz.<span class="why">Les chœurs n'ont pas besoin de corps, la voix lead s'en charge.</span></li><li><b class="pl">CLA-2A</b> : <span class="knob">Peak Reduction</span> jusqu'à ~6 dB.<span class="why">Plus écrasés que la lead : ils font un tapis régulier.</span></li><li><b class="pl">Doublure de la lead</b> : −5 dB sous la lead, panoramique 10 à 15 % d'un côté.<span class="why">Elle épaissit sans voler la place.</span></li><li><b class="pl">Sends</b> : un peu plus de plaque que la lead.<span class="why">Les chœurs reculent derrière.</span></li></ol></details>
+  </article>
+
+  <article class="ins" id="f-mix"><h3><i>🎚️</i>Bus mix</h3>
+    <div class="two">
+      <div><h4>Chez Finn</h4><ul>
+        <li>Consoles Neve 80 Series à Conway, ses préférées. <span class="t d">★</span></li>
+        <li>Le volume final arrive au mastering, pas au mix. <span class="t p">○</span></li>
+      </ul></div>
+      <div><h4>Ta chaîne dans Bitwig</h4><div class="chain">
+        <div class="blk"><b>SSL G-Master</b>ratio 2, attaque 30 ms, release Auto, 1–2 dB maximum</div><span class="arr">→</span>
+        <div class="blk"><b>Rien d'autre</b>crêtes entre −6 et −3 dB, puis onglet Master</div>
+      </div>
+      <p class="ear">À l'oreille : si la colle s'entend comme un effet, c'est trop. Elle doit juste faire sonner les instruments « ensemble ».</p></div>
+    </div>
+  <details class="how"><summary>Réglages pas à pas</summary><ol><li><b class="pl">SSL G-Master (piste Master)</b> : <span class="knob">Ratio</span> 2, <span class="knob">Attack</span> 30, <span class="knob">Release</span> Auto, <span class="knob">Threshold</span> jusqu'à 1–2 dB maximum sur l'aiguille.<span class="why">La « colle ». Si tu l'entends comme un effet, c'est trop.</span></li><li><b class="pl">Niveau</b> : crêtes du mix entre −6 et −3 dB, aucun limiteur.<span class="why">C'est la marge dont l'onglet Master a besoin.</span></li><li><b class="pl">Export</b> : exporte la piste Master en WAV 24 bits.<span class="why">Puis glisse le fichier dans l'onglet Master.</span></li></ol></details>
+  </article>
+</section>
+
+<section class="band" style="padding-top:0" id="f-gear">
+  <h2>Son matériel, tes plugins</h2>
+  <div class="tw"><table>
+    <thead><tr><th>Chez Finn</th><th>Ce que ça fait</th><th>Chez toi</th></tr></thead>
+    <tbody>
+      <tr><td>dbx 160 / 160S <span class="t d">★</span></td><td>Compresseur rapide et simple, punch des fûts</td><td>dbx 160 (Waves)</td></tr>
+      <tr><td>1176 <span class="t r">◇</span></td><td>Compresseur nerveux, écrase en parallèle</td><td>CLA-76 (Waves), UADx 1176</td></tr>
+      <tr><td>Plaque EMT 250 <span class="t d">★</span></td><td>Réverb numérique brillante sur la caisse claire</td><td>Valhalla VintageVerb, mode Plate, 1970s</td></tr>
+      <tr><td>Consoles Neve 80 Series <span class="t d">★</span></td><td>Couleur, grain, EQ musical</td><td>Scheps 73 (Waves)</td></tr>
+      <tr><td>Pultec <span class="t r">◇</span></td><td>EQ doux pour l'air et le grave</td><td>PuigTec EQP-1A (Waves)</td></tr>
+      <tr><td>SPL Transient Designer <span class="t d">★</span></td><td>Remonte ou adoucit l'attaque</td><td>Transient Control (Bitwig)</td></tr>
+      <tr><td>Préampli Martech MSS-10 <span class="t d">★</span></td><td>Voix propre et claire dès la prise</td><td>UADx 610 en début de chaîne, pour la couleur</td></tr>
+      <tr><td>Amplis Marshall, micros ruban Royer <span class="t d">★</span></td><td>Le mur de guitares chaud</td><td>Ton Katana Mini ou Mustang, ou Amped (ML Sound Lab) sur une prise directe</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <h2>D'où ça vient</h2>
+  <ul class="src">
+    <li><a href="https://equipboard.com/pros/jerry-finn">Interview de Finn dans le Mixing Engineer's Handbook (Owsinski)</a> : ordre de mix, compression, dbx 160 en deux étages, plaque EMT 250.</li>
+    <li><a href="https://en.wikipedia.org/wiki/Jerry_Finn">Wikipédia</a> : attaque lente et relâchement rapide, grosse caisse et basse sur leur territoire, plusieurs amplis, son de guitare chaud.</li>
+    <li><a href="https://www.yahoo.com/entertainment/mark-hoppus-charts-bass-origin-152037577.html">Mark Hoppus</a> : le son de basse réglé avec Finn, la P-Bass d'<i>Enema of the State</i>.</li>
+    <li><a href="https://www.royerlabs.com/pdf/RoyerDemoCD1booklet.pdf">Royer Labs</a> : micros ruban sur les baffles Marshall.</li>
+    <li><a href="https://www.mixonline.com/news/remembering-jerry-finn-420777">Mix, hommage à Finn</a> : Neve 80 Series, Conway, ses guitares, ses ingénieurs.</li>
+    <li><a href="http://promixingtips.blogspot.com/2015/09/jerry-finn-drums-blink-182-green-day.html">Chaîne batterie de l'album blink-182 (2003)</a> : compresseurs par fût, transient designer sur une pièce.</li>
+    <li>Rapporté (forums Tape Op, Gearspace) : panoramiques gauche-centre-droite, 1176 en parallèle, gate sur la caisse claire, BBE sur les toms, Pultec sur les guitares.</li>
+  </ul>
+</section>

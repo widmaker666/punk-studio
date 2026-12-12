@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mix Punk</title>
+<meta name="claude:search" content="Outil de préparation au mixage façon Jerry Finn : on dépose ses pistes brutes (batterie réelle ou batterie MIDI jouée par un VST, basse, guitares, voix) et l'outil les analyse puis propose pour chacune un point de départ d'EQ, de compresseur, de volume et de panoramique, avec la recette à recopier dans Bitwig. On peut écouter la base de mix et la comparer au brut, et analyser le morceau complet. Style rack de studio blanc, violet et vert, compagnon de Master Punk.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: studio tool, direct, tutoiement. IDEA: a channel strip per track, Finn's mix order as the spine.
+   COLOUR/TYPE: white ground, violet dominant, green accent; Archivo 800 + Inter (same family as Master Punk) */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#121017);--ink:light-dark(#16131d,#eeeaf6);--mut:light-dark(#6b6578,#a59fb3);--pan:light-dark(#f6f4fb,#1c1924);--line:light-dark(#e5e0f0,#2f2a3b);--v:light-dark(#6d28d9,#a78bfa);--vs:light-dark(#ede7fb,#2a2140);--g:light-dark(#16a34a,#4ade80);--gs:light-dark(#e6f6ec,#163322);--r:light-dark(#c2410c,#fb923c)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:96px}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;font-weight:800;line-height:1.08;margin:0;text-wrap:balance}
+h2{font-size:clamp(22px,3vw,28px)}
+.band{padding:clamp(18px,3vw,36px) max(4vw,16px);max-width:1240px;margin:0 auto}
+button,input,select{font:inherit;color:inherit}
+button,select{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--pan);padding:0 14px;cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible,label:focus-within{outline:3px solid var(--v);outline-offset:2px}
+.small{font-size:13px;color:var(--mut)}
+.star{color:var(--v);font-weight:600}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 28px;align-items:end}
+@media(max-width:760px){.top{grid-template-columns:minmax(0,1fr)}}
+.top h1{font-size:clamp(32px,5vw,48px)}
+.top h1 span{color:var(--v)}
+.top p{margin:6px 0 0;color:var(--mut);max-width:62ch}
+.drops{display:flex;flex-wrap:wrap;gap:10px}
+.drop{position:relative;display:flex;align-items:center;gap:12px;border:2px dashed var(--v);border-radius:12px;padding:10px 16px;background:var(--vs);cursor:pointer;min-height:56px;flex:1 1 220px}
+.drop.alt{border-color:var(--g);background:var(--gs)}
+.drop input{position:absolute;opacity:0;width:1px;height:1px}
+.drop b{color:var(--v)}.drop.alt b{color:var(--g)}
+.drop.over{outline:3px solid var(--v)}
+#status{margin:10px 0 0;min-height:1.4em}
+</style>
+<header class="band top">
+  <div>
+    <h1>Mix <span>Punk</span></h1>
+    <p>Dépose tes pistes brutes, sans plugin. L'outil les mesure et te donne une base façon Jerry Finn : EQ, compresseur, volume, placement, à recopier dans Bitwig.</p>
+  </div>
+  <div class="drops">
+    <label class="drop" id="dropS"><input type="file" id="fileS" accept="audio/*,.wav,.flac,.mp3,.aif,.aiff" multiple><span><b>Mes pistes</b> (plusieurs)<br><span class="small">une par instrument, WAV</span></span></label>
+    <label class="drop alt" id="dropF"><input type="file" id="fileF" accept="audio/*,.wav,.flac,.mp3,.aif,.aiff"><span><b>Morceau complet</b><br><span class="small">optionnel, ton mix brut</span></span></label>
+  </div>
+  <p class="small" id="status" role="status" style="grid-column:1/-1"></p>
+</header>
+
+<style>
+.vst{border:1px solid var(--line);border-radius:16px;padding:12px 16px;background:var(--pan)}
+.vst .chk{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;font-weight:600}
+.vst .chk input{width:22px;height:22px;accent-color:var(--v)}
+.vst ol{margin:8px 0 0;padding-left:22px}
+.vst li{margin:6px 0;font-size:15px}
+.vst[data-on=false] .vbody{display:none}
+</style>
+<section class="band" style="padding-top:0">
+  <div class="vst" id="vstBox" data-on="false">
+    <label class="chk"><input type="checkbox" id="vst"> Ma batterie est en MIDI avec un VST (MT Power Drum Kit 2)</label>
+    <div class="vbody">
+      <p class="small" style="margin:2px 0 0">Avec un VST, il n'y a pas de repisse entre les fûts : l'outil retire les gates et la chasse aux résonances, et adapte les conseils. Pour avoir une piste par fût dans Bitwig :</p>
+      <ol>
+        <li>Sur ta piste MIDI, clique la <b>double flèche</b> en haut du plugin MT Power Drum Kit 2, puis ajoute des <b>chaînes multi-sorties</b> (une par sortie).</li>
+        <li>Dans MT Power Drum Kit 2, onglet <b>Mixer</b> : envoie chaque fût sur une sortie différente (grosse caisse, caisse claire, toms, charleston, overheads, pièce…).</li>
+        <li>Toujours dans ce Mixer, <b>coupe la compression</b> de chaque canal et remets les panoramiques au centre : c'est l'outil qui s'en occupe.</li>
+        <li>Exporte chaque chaîne en WAV avec un nom clair (kick, caisse claire, tom 1…), puis dépose-les ici.</li>
+      </ol>
+      <p class="small" style="margin:8px 0 0">Pas envie de séparer ? Dépose ta piste stéréo et choisis « Batterie (stéréo) ». Tu auras des réglages pour tout le kit d'un coup, mais moins précis.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+.gear{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(max-width:820px){.gear{grid-template-columns:minmax(0,1fr)}}
+.gear label{display:grid;gap:4px;font-weight:600;font-size:15px}
+.gear select{width:100%;font-weight:400}
+</style>
+<section class="band" style="padding-top:0">
+  <h2 style="font-size:20px">Ton matos</h2>
+  <p class="small" style="margin:4px 0 10px">L'outil adapte ses réglages à la façon dont tu as enregistré.</p>
+  <div class="gear">
+    <label>Guitares électriques<select id="gG"><option value="mini">Petit ampli repiqué (Katana Mini + micro dynamique)</option><option value="amp">Gros ampli repiqué</option><option value="sim">Ampli simulé (Amped de ML Sound Lab, AmpliTube…)</option></select></label>
+    <label>Basse<select id="gB"><option value="dip">Direct + plugin d'ampli (TSE B.O.D., Amped…)</option><option value="di">Direct, sans rien</option><option value="amp">Ampli repiqué</option></select></label>
+    <label>Voix et acoustique<select id="gV"><option value="cond">Micro statique (t.bone SC 1100)</option><option value="dyn">Micro dynamique (type SM58)</option></select></label>
+  </div>
+</section>
+
+<style>
+.order{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;counter-reset:st}
+@media(max-width:820px){.order{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.step{background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:14px;counter-increment:st;position:relative}
+.step::before{content:counter(st);display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--v);color:#fff;font:800 15px Archivo,sans-serif;margin-bottom:8px}
+.step b{display:block;font-family:Archivo,Inter,sans-serif;font-size:17px;line-height:1.2}
+.step span{display:block;font-size:14px;color:var(--mut);margin-top:4px}
+.sig{margin-top:12px;display:flex;gap:14px;align-items:center;padding:14px 16px;border-radius:14px;background:var(--vs)}
+.sig svg{flex:none}
+.sig p{margin:0;font-size:15px}
+</style>
+<section class="band" style="padding-top:4px">
+  <h2>L'ordre de mix de Finn <span class="star">★</span></h2>
+  <p class="small" style="margin:6px 0 12px">★ = documenté (interviews de Finn et de ceux qui ont bossé avec lui). Le reste, ce sont des points de départ classiques du pop punk.</p>
+  <div class="order">
+    <div class="step"><b>La batterie d'abord</b><span>Avec de l'ambiance : la pièce, la réverb de caisse claire.</span></div>
+    <div class="step"><b>Puis la voix</b><span>Tu la poses à sa place par-dessus la batterie.</span></div>
+    <div class="step"><b>Basse contre grosse caisse</b><span>Chacune son territoire dans le grave, sans se battre.</span></div>
+    <div class="step"><b>Enfin les guitares</b><span>Une à fond à gauche, une à fond à droite.</span></div>
+  </div>
+  <div class="sig">
+    <svg width="74" height="44" viewBox="0 0 74 44" aria-hidden="true"><path d="M2 40 L10 40 L12 6 L18 22 L30 26 L42 27 L56 27 L72 27" fill="none" stroke="var(--v)" stroke-width="3" stroke-linejoin="round"/><path d="M12 6 L12 40" stroke="var(--g)" stroke-width="2" stroke-dasharray="3 3"/></svg>
+    <p><b>La signature Finn</b> <span class="star">★</span> : compresseur avec l'<b>attaque la plus lente</b> et le <b>relâchement le plus rapide</b>. Le coup de la note passe, puis le compresseur lâche tout de suite : ça « pompe » en rythme et ça reste punchy.</p>
+  </div>
+</section>
+
+<style>
+.card{border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:14px;background:var(--bg)}
+.chead{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.chead h3{font-size:19px;flex:1 1 200px;overflow-wrap:anywhere}
+.chead select{max-width:220px}
+.tog[aria-pressed=true]{background:var(--v);color:#fff;border-color:var(--v)}
+.stats{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.pill{font-size:13px;padding:4px 10px;border-radius:999px;background:var(--pan);border:1px solid var(--line);font-variant-numeric:tabular-nums}
+.pill.bad{background:light-dark(#fff1e8,#3a1f10);border-color:var(--r);color:var(--r)}
+.cbody{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:14px}
+@media(max-width:860px){.cbody{grid-template-columns:minmax(0,1fr)}}
+.eqfig{position:relative;height:190px;background:var(--pan);border:1px solid var(--line);border-radius:12px}
+.eqfig canvas{position:absolute;inset:0;width:100%;height:100%}
+.leg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--mut);margin-top:6px}
+.leg i{display:inline-block;width:16px;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px}
+.rack{display:grid;gap:8px}
+.mod{border-left:4px solid var(--v);background:var(--pan);border-radius:0 10px 10px 0;padding:8px 12px}
+.mod.g{border-color:var(--g)}.mod.m{border-color:var(--mut)}
+.mod h4{margin:0;font:600 13px Inter,sans-serif;text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}
+.mod ul{margin:4px 0 0;padding:0;list-style:none}
+.mod li{padding:3px 0;font-size:15px}
+.mod li small{display:block;color:var(--mut);font-size:13px;line-height:1.4}
+.plug{margin-top:6px;padding-top:6px;border-top:1px dashed var(--line)}.plug p{margin:3px 0;font-size:13px;line-height:1.45}
+.warn{margin:8px 0 0;padding:8px 12px;border-radius:10px;background:light-dark(#fff1e8,#3a1f10);color:var(--ink);font-size:14px}
+.tip{margin:8px 0 0;padding:8px 12px;border-radius:10px;background:var(--gs);font-size:14px}
+.empty{padding:28px;text-align:center;color:var(--mut);border:2px dashed var(--line);border-radius:16px;margin-top:14px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+</style>
+<style>
+.bal{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:16px;margin-top:12px}
+@media(max-width:860px){.bal{grid-template-columns:minmax(0,1fr)}}
+.lvt{width:100%;border-collapse:collapse;font-size:14px}.lvt th,.lvt td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}.lvt th{font-size:12px;color:var(--mut);text-transform:uppercase}
+.lvt td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+.bf{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.bf b{font-size:14px}.bf .tr{position:relative;height:22px;background:var(--pan);border-radius:6px}
+.bf .br{position:absolute;top:3px;bottom:3px;left:0;border-radius:4px;background:var(--v)}
+.bf .tg{position:absolute;top:-2px;bottom:-2px;width:3px;background:var(--g);border-radius:2px}
+.bf .bt{display:flex;gap:4px;align-items:center}.bf .bt button{min-height:36px;width:36px;padding:0;font-weight:700}
+.bf .bt span{font-size:12px;color:var(--mut);min-width:44px;text-align:center;font-variant-numeric:tabular-nums}
+</style>
+<section class="band" style="padding-top:0" id="secBal" hidden>
+  <h2>Niveaux et balance</h2>
+  <p class="small" style="margin:6px 0 0">Étape 1 : chaque piste est ramenée à un niveau de travail commun (moyenne −18 dB) avant tout plugin. Étape 2 : après tout le traitement, l'outil mesure chaque groupe dans le mix et règle les faders pour atteindre l'équilibre visé. Les boutons +/− décalent un groupe et relancent la balance.</p>
+  <div class="bal">
+    <div><h3 style="font-size:17px;margin:0 0 6px">1 · Niveaux</h3><div style="overflow-x:auto"><table class="lvt" id="lvlT"></table></div></div>
+    <div><h3 style="font-size:17px;margin:0 0 6px">2 · Balance après traitement</h3><div id="balB"><p class="small">Mesure en cours…</p></div>
+      <p class="small" style="margin:8px 0 0">Barre violette = niveau mesuré dans le mix (par rapport à la batterie). Trait vert = niveau visé. En rock, on part de l'équilibre voix / caisse claire, puis le reste se cale autour.</p></div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <h2>Tes pistes</h2>
+  <div id="list"><div class="empty">Dépose tes pistes en haut. Nomme-les clairement (kick, caisse claire, basse, guitare 1, voix…) : l'outil devine l'instrument, tu peux corriger.</div></div>
+  <div class="tools" id="tools" hidden>
+    <button id="copyAll">Copier toute la recette</button>
+    <button id="clear">Tout vider</button>
+  </div>
+  <textarea id="copyBox" hidden readonly style="width:100%;height:220px;margin-top:10px;border-radius:10px;border:1px solid var(--line);background:var(--pan);padding:10px;font:13px/1.5 ui-monospace,monospace"></textarea>
+</section>
+
+<style>
+.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+@media(max-width:860px){.duo{grid-template-columns:minmax(0,1fr)}}
+.box{border:1px solid var(--line);border-radius:16px;padding:14px}
+.box h3{font-size:18px}
+.box p{margin:6px 0 0;font-size:15px}
+.kb{position:relative;height:170px;margin-top:10px;background:var(--pan);border-radius:12px;border:1px solid var(--line)}
+.kb canvas{position:absolute;inset:0;width:100%;height:100%}
+</style>
+<section class="band" style="padding-top:0" id="secMix" hidden>
+  <h2>Qui prend quelle place</h2>
+  <div class="duo" style="margin-top:12px" id="conf"></div>
+</section>
+
+<section class="band" style="padding-top:0" id="secBus" hidden>
+  <h2>Bus et effets à créer dans Bitwig</h2>
+  <div class="duo" style="margin-top:12px" id="bus"></div>
+</section>
+
+<style>
+.dg{display:grid;gap:8px;margin-top:12px}
+.dgi{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:start;padding:10px 14px;border:1px solid var(--line);border-radius:12px}
+.dgi p{margin:2px 0 0;font-size:14px;color:var(--mut)}
+.tag{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;border-radius:8px;padding:4px 8px;font-size:14px;min-width:84px;text-align:center}
+.tag.up{background:var(--vs);color:var(--v)}.tag.dn{background:var(--gs);color:var(--g)}.tag.nt{background:var(--pan)}
+</style>
+<style>
+.exp{border-radius:16px;padding:16px;background:var(--vs);display:grid;gap:8px}
+#exp{background:var(--g);color:#fff;border:0;font-weight:600;font-size:17px;padding:0 22px;justify-self:start}
+#exp:disabled{opacity:.5;cursor:wait}
+</style>
+<style>
+.ear{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;margin-top:12px}
+.etg{display:grid;gap:4px;text-align:left;padding:12px 14px;border-radius:14px;min-height:0;border:2px solid var(--line);background:var(--bg)}
+.etg b{font-family:Archivo,Inter,sans-serif;font-size:17px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.etg b i{font-style:normal;line-height:1.4;flex:none;font-size:12px;font-family:Inter,sans-serif;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--gs);color:var(--g)}
+.etg[aria-pressed=false] b i{background:var(--pan);color:var(--mut)}
+.etg[aria-pressed=false]{opacity:.7}
+.etg span{font-size:14px;color:var(--mut)}
+</style>
+<section class="band" style="padding-top:0" id="secEar" hidden>
+  <h2>Entraîne ton oreille</h2>
+  <p class="small" style="margin:6px 0 0">Lance la lecture, puis coupe et rallume une étape pour entendre ce qu'elle fait. Brut et Mix sont toujours à volume égal : tu compares le son, pas le volume.</p>
+  <div class="ear" id="ear"></div>
+</section>
+
+<section class="band" style="padding-top:0" id="secExp" hidden>
+  <h2>Exporter le mix</h2>
+  <div class="exp" style="margin-top:12px">
+    <p style="margin:0">Le mix complet tel que tu l'entends : traitement de chaque piste, suivi de la voix, refrains qui décollent, plaque, pièce et colle. Calculé dans le navigateur avec des effets maison (pas tes plugins). Les interrupteurs d'écoute sont pris en compte. Crêtes calées à −6 dB : prêt à glisser dans <b>Master Punk</b>, ou à réimporter dans Bitwig comme maquette de référence.</p>
+    <p class="small" style="margin:0">Les pistes en Muet ou hors Solo ne sont pas exportées. WAV 24 bits dans un .zip.</p>
+    <button id="exp">Exporter le mix (WAV)</button>
+    <p class="small" id="expSt" role="status" style="margin:0"></p>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0" id="secFull" hidden>
+  <h2>Ton morceau complet</h2>
+  <p class="small" style="margin:6px 0 0">Comparé au son pop punk 99–05 (le même que dans Master Punk). Ça te dit quelle zone déborde et quel instrument aller voir.</p>
+  <div class="dg" id="full"></div>
+</section>
+
+<style>
+.src{columns:2 320px;gap:24px;margin:10px 0 0;padding-left:18px;font-size:14px}
+.src li{margin-bottom:8px;break-inside:avoid}
+.src a{color:var(--v)}
+</style>
+<section class="band" style="padding-top:0">
+  <h2>D'où ça vient</h2>
+  <ul class="src">
+    <li><a href="https://equipboard.com/pros/jerry-finn">Interview de Finn dans le Mixing Engineer's Handbook (Owsinski)</a> : ordre de mix, attaque lente et relâchement rapide, compression très légère (½ à 1 dB) sur grosse caisse et caisse claire puis un deuxième étage plus fort, réverb plaque EMT 250 sur la caisse claire.</li>
+    <li><a href="https://en.wikipedia.org/wiki/Jerry_Finn">Wikipédia</a> : grosse caisse et basse chacune sur son territoire, plusieurs amplis en même temps sur les guitares, ambiance naturelle de la batterie.</li>
+    <li><a href="https://www.yahoo.com/entertainment/mark-hoppus-charts-bass-origin-152037577.html">Mark Hoppus</a> : le son de basse réglé avec Finn, médiums poussés, grave punchy, un peu moins d'aigus.</li>
+    <li><a href="https://www.royerlabs.com/pdf/RoyerDemoCD1booklet.pdf">Royer Labs</a> : guitares rythmiques d'Enema of the State, micros ruban sur deux baffles Marshall.</li>
+    <li><a href="https://www.mixonline.com/news/remembering-jerry-finn-420777">Mix, hommage à Finn</a> : consoles Neve, ses ingénieurs (O'Dwyer, Hewitt, McGrath).</li>
+    <li><a href="http://promixingtips.blogspot.com/2015/09/jerry-finn-drums-blink-182-green-day.html">Chaîne batterie de l'album blink-182 (2003)</a> : compresseurs par fût, transient designer sur une des pièces.</li>
+    <li>Non officiel (forums Tape Op et Gearspace) : tout panoramiqué à fond ou au centre, gate sur le dessous de caisse claire calé au tempo.</li>
+  </ul>
+</section>
+
+<style>
+.player{position:fixed;left:0;right:0;bottom:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:10px max(4vw,16px) calc(10px + env(safe-area-inset-bottom))}
+.player[hidden]{display:none}
+.pin{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+#play{width:56px;background:var(--v);color:#fff;border:0;font-size:20px}
+.seek{flex:1 1 220px;display:flex;align-items:center;gap:10px}
+.seek input{flex:1;accent-color:var(--v)}
+#time{font-variant-numeric:tabular-nums;font-size:14px;white-space:nowrap}
+@media(max-width:600px){.pin>.small{display:none}.pin{flex-wrap:nowrap;gap:8px}.seek{flex:1 1 auto}#time{font-size:12px}.ab button{padding:0 10px}}
+.ab{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.ab button{border:0;border-radius:0;background:transparent;font-weight:600}
+.ab button[aria-pressed=true]{background:var(--v);color:#fff}
+</style>
+<div class="player" id="player" hidden>
+  <div class="pin">
+    <button id="play" aria-label="Lecture">▶</button>
+    <div class="seek"><input type="range" id="seek" min="0" max="1000" value="0" aria-label="Position"><span id="time">0:00 / 0:00</span></div>
+    <div class="ab" role="group" aria-label="Comparer"><button id="mRaw" aria-pressed="false">Brut</button><button id="mPro" aria-pressed="true">Mix Finn</button></div>
+    <span class="small">Espace = lecture · B = brut / mix · volume égal</span>
+  </div>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const AC=window.AudioContext||window.webkitAudioContext;
+let ctx=null;const getCtx=()=>ctx||(ctx=new AC());
+const stems=[];let full=null,VST=false,EST={};const FL={eq:true,comp:true,fx:true,auto:true,glue:true};const GEAR={g:'mini',b:'dip',v:'cond'};
+const toDb=x=>10*Math.log10(x+1e-20),lin=db=>Math.pow(10,db/20);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),r05=v=>Math.round(v*2)/2;
+const nf=(n,d=1)=>n.toFixed(d).replace('.',',').replace(/,0$/,'');
+const sg=(n,d=1)=>(n>0?'+':n<0?'−':'')+nf(Math.abs(n),d);
+const fz=f=>f>=1000?nf(f/1000,1)+' kHz':Math.round(f)+' Hz';
+const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const mmss=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
+const R12=Math.pow(2,1/24),F12=[];for(let f=20;f<=20000;f*=Math.pow(2,1/12))F12.push(f);
+const BANDS=[63,125,250,500,1000,2000,4000,8000,16000],BL=['63 Hz','125 Hz','250 Hz','500 Hz','1 kHz','2 kHz','4 kHz','8 kHz','16 kHz'];
+const TARGET=[2.0,3.6,0.4,-0.4,-0.4,-0.1,-3.1,-7.1,-16.0];
+const CULPRIT=['grosse caisse et basse','basse et grosse caisse','basse et guitares (zone boueuse)','guitares et caisse claire (son « carton »)','médiums de la basse, voix nasale','guitares et voix','guitares, voix, clic de la grosse caisse','cymbales et sifflantes de la voix','cymbales, air'];
+
+// ---------- profils par instrument ----------
+// zone: t pk|hs, mesure bosse (pk) ou pente (hs) ; base = réglage du style ; mode cut|boost|both ; finn = documenté
+const Z=(n,t,f,lo,hi,base,mode,thr,max,q,why,ex={})=>Object.assign({n,t,f,lo,hi,base,mode,thr,k:.6,max,q,why},ex);
+const ROLES={
+ kick:{l:'Grosse caisse',grp:'d',stage:'peak',hp:30,res:[150,700],pan:0,fader:0,par:true,
+  zones:[Z('Le « boum »','pk',60,45,80,1.5,'boost',2,4,1.2,'Le poids de la grosse caisse.'),
+   Z('Son carton','pk',400,300,550,-2,'cut',1,6,1.4,'La zone qui sonne « boîte en carton », presque toujours à creuser en pop punk.'),
+   Z('Clic de la batte','pk',4000,3000,5500,2,'boost',2,5,1.2,'L\'attaque qui perce à travers les guitares.')],
+  comp:{ratio:4,atk:30,rel:30,gr:1,finn:true,why:'Comme Finn : à peine ½ à 1 dB sur la piste. Le gros du travail se fait sur la batterie écrasée en parallèle.'}},
+ snare:{l:'Caisse claire',grp:'d',stage:'peak',hp:80,res:[350,2000],pan:0,fader:0,par:true,plate:.25,gate:true,
+  zones:[Z('Corps','pk',200,160,250,1,'boost',2,4,1.4,'Le « poc » épais de la caisse claire.'),
+   Z('Son boîte','pk',600,450,800,-1.5,'cut',1,5,1.6,'Le son creux et nasal à enlever.'),
+   Z('Claquement','pk',4000,3000,5500,2,'boost',2,5,1.2,'Le crack qui claque en pop punk.'),
+   Z('Air','hs',9000,0,0,1.5,'boost',5,4,.7,'Le timbre, le grain du timbre.')],
+  comp:{ratio:4,atk:30,rel:30,gr:1,finn:true,why:'Comme Finn : très léger sur la piste, puis la batterie écrasée en parallèle.'}},
+ tom:{l:'Tom',grp:'d',stage:'peak',hp:60,res:null,pan:0,fader:-3,par:true,gate:true,gateAlways:true,
+  zones:[Z('Son boueux','pk',450,320,620,-3,'cut',1,6,1.4,'Le carton des toms.'),
+   Z('Attaque','pk',4000,3000,5500,2.5,'boost',2,5,1.2,'Pour qu\'ils claquent dans les roulements.')],
+  comp:{ratio:4,atk:20,rel:80,gr:3,why:'Pour égaliser les coups.'}},
+ hat:{l:'Charleston',grp:'d',stage:'peak',hp:250,res:null,pan:.3,fader:-10,
+  zones:[Z('Dureté','pk',3000,2300,4000,0,'cut',2,5,1.4,'Le métal qui agresse.'),Z('Air','hs',10000,0,0,1,'boost',5,3,.7,'La brillance.')]},
+ oh:{l:'Overheads',grp:'d',stage:'peak',hp:180,res:null,pan:0,fader:-6,stereo:true,
+  zones:[Z('Son boueux','pk',400,300,550,-1,'cut',1,4,1.2,'En pop punk, les overheads servent surtout aux cymbales.'),
+   Z('Dureté','pk',3000,2300,4000,0,'cut',2,5,1.4,'Les cymbales qui piquent.'),Z('Air','hs',10000,0,0,2,'boost',5,4,.7,'La brillance des cymbales.')],
+  comp:{ratio:3,atk:30,rel:60,gr:2,why:'Tient les crashs sans écraser.'}},
+ room:{l:'Micro d\'ambiance',grp:'d',stage:'peak',hp:80,lp:10000,res:null,pan:0,fader:-12,stereo:true,
+  zones:[Z('Son boueux','pk',300,220,420,-2,'cut',1,5,1.2,'La pièce gonfle le bas-médium.')],
+  comp:{ratio:10,atk:5,rel:150,gr:8,why:'Écrasée pour faire ressortir la pièce, glissée doucement sous la batterie. Finn tenait à l\'ambiance de pièce (le réglage, lui, est classique).'}},
+ drums:{l:'Batterie (stéréo)',grp:'d',stage:'rms',hp:30,res:null,pan:0,fader:1,par:true,plate:.12,stereo:true,
+  zones:[Z('Boum de la grosse caisse','pk',60,45,80,1,'boost',2,4,1.2,'Le poids.'),
+   Z('Son carton','pk',400,300,550,-2,'cut',1,6,1.2,'Caisse claire et toms qui sonnent creux.'),
+   Z('Claquement','pk',4000,3000,5500,1.5,'boost',2,5,1,'Clic de grosse caisse et crack de caisse claire.'),
+   Z('Air','hs',10000,0,0,1,'boost',5,3,.7,'Les cymbales.')],
+  comp:{ratio:4,atk:30,rel:40,gr:2.5,finn:true,why:'Colle la batterie, attaque lente et relâchement rapide comme Finn.'}},
+ bass:{l:'Basse',grp:'b',stage:'rms',hp:35,res:null,pan:0,fader:-2,
+  zones:[Z('Punch','pk',90,70,120,1.5,'boost',2,4,1.2,'Le grave qui pousse.'),
+   Z('Boue','pk',300,230,400,-1.5,'cut',1,5,1.4,'Le bas-médium qui brouille les guitares.'),
+   Z('Médiums','pk',900,700,1300,3,'both',3,5,1,'La basse qu\'on entend même sur un téléphone.',{finn:true}),
+   Z('Aigus','hs',4000,0,0,-2.5,'cut',0,5,.7,'Un peu moins d\'aigus, la basse reste ronde.',{finn:true})],
+  comp:{ratio:4,atk:30,rel:60,gr:4,why:'Toutes les notes au même niveau. Attaque lente pour garder le claquement des doigts ou du médiator.'}},
+ guitar:{l:'Guitare rythmique',grp:'g',stage:'rms',hp:90,lp:11000,res:null,pan:0,fader:-4,
+  zones:[Z('Boue','pk',300,220,420,-1.5,'cut',1,5,1.2,'La guitare saturée gonfle cette zone et noie la basse.'),
+   Z('Présence','pk',1800,1400,2300,1.5,'boost',2,3,1,'La zone où une guitare saturée mord et passe devant le mur.'),
+   Z('Place pour la voix','pk',3200,2600,3900,-1.5,'cut',1,4,1.4,'Un petit creux plus étroit, juste là où la voix a besoin de passer.',{need:'voc'}),
+   Z('Grésillement','pk',7000,5500,9000,0,'cut',2,5,1.4,'Le « fizz » de la saturation.')],
+  comp:{ratio:3,atk:30,rel:50,gr:1.5,opt:true,why:'Facultatif : la saturation compresse déjà.'}},
+ lead:{l:'Guitare lead',grp:'g',stage:'rms',hp:120,lp:12000,res:null,pan:.3,fader:-5,
+  zones:[Z('Boue','pk',300,220,420,-2,'cut',1,5,1.2,'Laisse le bas aux rythmiques.'),Z('Présence','pk',2500,2000,3200,1,'boost',3,4,1,'Pour qu\'elle chante devant.')],
+  comp:{ratio:3,atk:30,rel:50,gr:2,why:'Égalise les notes.'}},
+ acou:{l:'Guitare acoustique',grp:'g',stage:'rms',hp:90,res:[150,800],resThr:7,pan:-.5,fader:-6,
+  zones:[Z('Boum de la caisse','pk',200,150,270,-2,'cut',1,6,1.2,'Le grave de la caisse de résonance, qui gonfle surtout près du micro.'),
+   Z('Carton','pk',600,450,800,-1,'cut',1,4,1.4,'Le son creux.'),
+   Z('Brillance des cordes','hs',8000,0,0,2,'boost',5,4,.7,'Les aigus qui font sonner l\'acoustique dans un mix chargé.')],
+  comp:{ratio:4,atk:20,rel:60,gr:5,why:'Une acoustique varie beaucoup en volume : bien compressée, elle tient la rythmique sous les électriques.'}},
+ voc:{l:'Voix lead',grp:'v',stage:'rms',hp:100,res:null,pan:0,fader:-1,plate:.18,
+  zones:[Z('Boue','pk',250,180,330,-1.5,'cut',1,5,1.2,'Le bas qui rend la voix lourde.'),
+   Z('Nez','pk',1000,800,1300,0,'cut',2,5,1.6,'Le son nasal ou « téléphone ».'),
+   Z('Présence','pk',4000,3000,5000,2,'boost',3,4,1,'L\'articulation, la voix passe devant les guitares.'),
+   Z('Sifflantes','pk',7000,5500,9000,0,'cut',3,6,2,'Les « s » qui sifflent.',{dyn:true}),
+   Z('Air','hs',11000,0,0,2,'boost',6,4,.7,'Le brillant des voix pop punk.')],
+  comp:{ratio:4,atk:25,rel:50,gr:3,finn:true,why:'Premier étage : attaque lente et relâchement rapide comme Finn, il attrape les pics et garde la voix vivante.'},
+  comp2:{ratio:3,atk:10,rel:300,gr:3,why:'Deuxième étage, lent et doux : il tient la voix au même niveau d\'un bout à l\'autre. Deux compresseurs qui travaillent un peu sonnent plus naturel qu\'un seul qui travaille beaucoup.'},slap:-16},
+ bv:{l:'Chœurs',grp:'v',stage:'rms',hp:150,res:null,pan:0,fader:-8,plate:.25,
+  zones:[Z('Boue','pk',300,220,420,-3,'cut',1,6,1.2,'Les chœurs n\'ont pas besoin de bas.'),Z('Air','hs',10000,0,0,1,'boost',6,3,.7,'Un peu de brillant.')],
+  comp:{ratio:6,atk:20,rel:60,gr:6,why:'Plus écrasés que la voix lead, pour faire un tapis derrière.'}},
+ other:{l:'Autre',grp:'o',stage:'rms',hp:40,res:null,pan:0,fader:-6,
+  zones:[Z('Boue','pk',300,220,420,0,'cut',2,4,1.2,'À creuser si ça gonfle.')],
+  comp:{ratio:3,atk:30,rel:60,gr:2,why:'Léger.'}}
+};
+const LVL={kick:-15,snare:-15,tom:-21,hat:-26,oh:-21,room:-24,drums:-11,bass:-13,guitar:-8.5,lead:-12,acou:-20,voc:-4,bv:-21,other:-20};
+const ORDER=['kick','snare','tom','hat','oh','room','drums','bass','guitar','lead','acou','voc','bv','other'];
+function guess(name){const n=name.toLowerCase();
+ if(/room|amb|pi[eè]ce/.test(n))return'room';if(/overhead|\boh\b|over|cymb/.test(n))return'oh';if(/\bhh\b|hat|charl/.test(n))return'hat';
+ if(/tom/.test(n))return'tom';if(/crash|ride|china|splash/.test(n))return'oh';if(/kick|\bbd\b|grosse|\bgc\b/.test(n))return'kick';if(/snare|caisse|\bsn\b|\bcc\b/.test(n))return'snare';
+ if(/drum|batt|kit|\bbat\b/.test(n))return'drums';if(/bass|basse|\bbss\b/.test(n))return'bass';
+ if(/back|ch(oe|œ)ur|\bbv\b|harmo/.test(n))return'bv';if(/voc|vox|chant|voix|voice/.test(n))return'voc';
+ if(/acou|folk|s[eè]che/.test(n))return'acou';if(/gt|guit|gui|grat|riff/.test(n))return/lead|solo/.test(n)?'lead':'guitar';if(/solo/.test(n))return'lead';if(/lead|\bld\b|\bvx\b/.test(n))return'voc';return'other'}
+
+// ---------- analyse ----------
+function fft(re,im){const n=re.length;for(let i=1,j=0;i<n;i++){let b=n>>1;for(;j&b;b>>=1)j^=b;j^=b;if(i<j){let t=re[i];re[i]=re[j];re[j]=t;t=im[i];im[i]=im[j];im[j]=t}}
+ for(let len=2;len<=n;len<<=1){const a=-2*Math.PI/len,wr=Math.cos(a),wi=Math.sin(a),h=len>>1;for(let i=0;i<n;i+=len){let cr=1,ci=0;for(let k=0;k<h;k++){const p=i+k,q=p+h,vr=re[q]*cr-im[q]*ci,vi=re[q]*ci+im[q]*cr;re[q]=re[p]-vr;im[q]=im[p]-vi;re[p]+=vr;im[p]+=vi;const t=cr*wr-ci*wi;ci=cr*wi+ci*wr;cr=t}}}}
+function bandPow(pw,df,lo,hi){let s=0,a=Math.ceil(lo/df),b=Math.min(pw.length-1,Math.floor(hi/df));if(b<a){const k=Math.min(pw.length-1,Math.round(Math.sqrt(lo*hi)/df));return pw[k]*(hi-lo)/df}for(let k=a;k<=b;k++)s+=pw[k];return s}
+function analyse(buf){
+ const sr=buf.sampleRate,n=buf.length,C=buf.numberOfChannels,L=buf.getChannelData(0),R=C>1?buf.getChannelData(1):L;
+ const hop=Math.max(1,Math.round(sr*.1)),fr=[];let pk=0;
+ for(let s=0;s+hop<=n;s+=hop){let e=0;for(let i=s,end=s+hop;i<end;i++){const a=L[i],b=R[i],x=a<0?-a:a,y=b<0?-b:b;if(x>pk)pk=x;if(y>pk)pk=y;e+=a*a+b*b}fr.push(toDb(e/(2*hop)))}
+ if(!fr.length)fr.push(-120);
+ const srt=[...fr].sort((a,b)=>a-b),top=srt[Math.floor(.95*(srt.length-1))],thr=Math.max(-65,top-30);
+ const act=[];fr.forEach((v,i)=>{if(v>thr)act.push(i)});
+ const av=act.map(i=>fr[i]).sort((a,b)=>a-b),qa=p=>av.length?av[Math.floor(p*(av.length-1))]:-120;
+ const rms=av.length?toDb(av.reduce((s,v)=>s+Math.pow(10,v/10),0)/av.length):-120;
+ const quiet=fr.filter(v=>v<=thr&&v>-100).sort((a,b)=>a-b),noise=quiet.length>fr.length*.08?quiet[Math.floor(quiet.length/2)]:null;
+ const N=8192,win=new Float32Array(N);for(let i=0;i<N;i++)win[i]=.5-.5*Math.cos(2*Math.PI*i/N);
+ const pw=new Float64Array(N/2),ps=new Float64Array(N/2),re=new Float64Array(N),im=new Float64Array(N),rs=new Float64Array(N),is=new Float64Array(N);
+ let starts=act.map(i=>i*hop).filter(s=>s+N<=n);if(!starts.length&&n>=N)starts=[0];
+ const K=Math.min(160,starts.length);let mono=true;
+ for(let k=0;k<K;k++){const s=starts[Math.floor((k+.5)*starts.length/K)];for(let i=0;i<N;i++){const a=L[s+i],b=R[s+i];if(mono&&Math.abs(a-b)>1e-4)mono=false;re[i]=(a+b)*.5*win[i];im[i]=0;rs[i]=(a-b)*.5*win[i];is[i]=0}
+  fft(re,im);if(C>1)fft(rs,is);for(let j=0;j<N/2;j++){pw[j]+=re[j]*re[j]+im[j]*im[j];if(C>1)ps[j]+=rs[j]*rs[j]+is[j]*is[j]}}
+ const df=sr/N,ny=sr*.47,lv=(lo,hi)=>toDb(bandPow(pw,df,Math.min(lo,ny),Math.min(hi,ny))/Math.max(1,K));
+ const fine=F12.map(f=>f<ny?lv(f/R12,f*R12):-200);
+ const wLow=C>1?toDb(bandPow(ps,df,20,150))-toDb(bandPow(pw,df,20,150)):-99;
+ return{sr,dur:n/sr,peak:20*Math.log10(pk+1e-12),rms,top:qa(.9),low:qa(.2),actFrac:act.length/fr.length,mask:fr.map(v=>v>thr?1:0),lvl:fr,noise,fine,lv,wLow,stereo:C>1&&!mono,oct:BANDS.map(f=>lv(f/Math.SQRT2,f*Math.SQRT2))}}
+const bump=(a,lo,hi)=>{const r=hi/lo;return a.lv(lo,hi)-(a.lv(lo/r,lo)+a.lv(hi,hi*r))/2};
+const tilt=(a,f)=>a.lv(f,f*2)-a.lv(f/2,f);
+
+// ---------- recette ----------
+function computeMoves(s,info){
+ const R=ROLES[s.role],a=s.an,isV=VST&&R.grp==='d',mv={eq:[],warn:[],tips:[],hp:R.hp,lp:R.lp||0,pan:s.pan,fader:R.fader,par:!!R.par,plate:R.plate||0};
+ mv.gain=clamp(r05(R.stage==='peak'?-6-a.peak:-18-a.rms),-30,30);
+ {const n=s.role==='voc'?1:Math.max(1,(info.cnt||{})[s.role]||1);mv.fader=clamp(r05(LVL[s.role]-10*Math.log10(n)-(a.rms+mv.gain)),-40,30)}
+ gearZones(s.role).forEach(z=>{if(z.need&&!info[z.need])return;
+  const m=z.t==='hs'?tilt(a,z.f):bump(a,z.lo,z.hi);let g=z.base;
+  if(z.mode==='cut'&&m<0)g=z.base*Math.max(0,1+m/4);if(z.mode==='boost'&&m>0)g=z.base*Math.max(0,1-m/4);
+  if(z.mode!=='boost'&&m>z.thr)g-=z.k*(m-z.thr);if(z.mode!=='cut'&&m<-z.thr)g+=z.k*(-m-z.thr);
+  g=r05(clamp(g,-z.max,z.max));if(Math.abs(g)<1)return;
+  const meas=Math.abs(m)>=1.5?(z.t==='hs'?(m<0?'Ta piste est plus sombre que la moyenne ici ('+sg(m)+' dB).':'Ta piste est déjà brillante ici ('+sg(m)+' dB).'):(m>0?'Mesuré : bosse de '+nf(m)+' dB par rapport aux zones voisines.':'Mesuré : creux de '+nf(-m)+' dB par rapport aux zones voisines.')):'Rien d\'anormal mesuré, c\'est le réglage de base du style.';
+  mv.eq.push({t:z.t==='hs'?'highshelf':'peaking',f:z.f,g,q:z.q,n:z.n,why:z.why+' '+meas,finn:z.finn,dyn:z.dyn})});
+ if(R.res&&!isV){const lo=R.res[0],hi=R.res[1],th=R.resThr||5,c=[];
+  for(let i=6;i<F12.length-6;i++){const f=F12[i];if(f<lo||f>hi)continue;const w=a.fine.slice(i-6,i+7).sort((x,y)=>x-y),med=w[6],ex=a.fine[i]-med;
+   if(ex>th&&a.fine[i]>=a.fine[i-1]&&a.fine[i]>=a.fine[i+1])c.push({f,ex})}
+  c.sort((x,y)=>y.ex-x.ex);const pick=[];c.forEach(p=>{if(pick.length<2&&pick.every(q=>Math.abs(Math.log2(q.f/p.f))>.34)&&mv.eq.every(e=>Math.abs(Math.log2(e.f/p.f))>.2))pick.push(p)});
+  pick.forEach(p=>mv.eq.push({t:'peaking',f:Math.round(p.f/5)*5,g:-r05(clamp(p.ex*.7,2,6)),q:5,n:'Résonance',why:'Pic étroit de '+nf(p.ex)+' dB : une note qui sonne trop, ou la pièce. Balaye autour à l\'oreille avant de couper.'}))}
+ mv.eq.sort((x,y)=>x.f-y.f);
+ gearTips(s,mv);
+ if(R.comp){const C=R.comp,ref=R.stage==='peak'?a.peak+mv.gain-6:a.top+mv.gain+3;mv.comp=Object.assign({},C,{th:Math.round(ref-C.gr/(1-1/C.ratio))})}
+ if(R.comp2){const C=R.comp2;mv.comp2=Object.assign({},C,{th:Math.round(a.top+mv.gain+3-C.gr/(1-1/C.ratio))})}
+ mv.slap=R.slap||0;
+ if(R.gate&&!isV&&(R.gateAlways||(a.noise!==null&&a.noise>-55&&a.actFrac<.85))){const nz=a.noise!==null?a.noise+mv.gain:-50;mv.gate={th:Math.round(Math.max(nz+6,-60))}}
+ if(a.peak>-0.3)mv.warn.push('Crête à '+sg(a.peak)+' dBFS : ça a sûrement saturé à l\'enregistrement. Si tu entends des craquements, refais la prise un peu moins fort (vise −10 dB en crête).');
+ if(a.rms<-42)mv.warn.push('Piste très faible : la prochaine fois, monte le gain d\'entrée (vise des crêtes autour de −10 dB).');
+ if(a.actFrac<.03)mv.warn.push('Piste presque vide : vérifie que c\'est le bon fichier.');
+ if((s.role==='voc'||s.role==='bv')&&a.noise!==null&&a.noise>-60&&a.actFrac<.85)mv.tips.push('Il y a du bruit entre les phrases (casque, pièce) : coupe les silences dans Bitwig, ou mets un Gate léger.');
+ if(s.role==='guitar'&&a.stereo)mv.tips.push('Ta guitare est en stéréo. Pour l\'effet Finn (une prise à fond à gauche, une autre à fond à droite), enregistre deux prises et passe chacune en mono.');
+ if(s.role==='guitar'&&info.nGtr===1)mv.tips.push('Une seule guitare rythmique : rejoue-la une deuxième fois et mets les deux prises à fond à gauche et à droite ★. Finn passait même chaque guitare dans deux amplis à la fois.');
+ if(isV&&s.role==='drums')mv.tips.push('Pour aller plus loin, sépare les fûts avec les sorties multiples de MT Power Drum Kit 2 (voir l\'encadré en haut) : tu pourras traiter grosse caisse et caisse claire chacune de leur côté.');
+ if(isV&&(s.role==='snare'||s.role==='drums'))mv.tips.push('Batterie MIDI : varie la vélocité des coups dans le piano roll (fantômes plus doux, accents plus forts). Finn passait des heures sur le son de batterie, et c\'est ce qui fait qu\'une batterie VST sonne jouée et pas programmée.');
+ if(isV&&(s.role==='hat'||s.role==='drums')&&a.top-a.low<4)mv.tips.push('Les coups ont tous le même volume : humanise la vélocité du charleston (un coup fort, un coup doux) dans Bitwig.');
+ if(isV&&s.role==='room')mv.tips.push('La pièce du VST est ton « ambiance » à la Finn : écrasée et glissée sous le kit, elle donne la sensation d\'une vraie salle.');
+ if(s.role==='voc')mv.tips.push('Double la voix sur les refrains (deuxième prise identique, un peu moins forte) : c\'est le son des refrains pop punk.');
+ if(s.role==='bass'&&GEAR.b==='di')mv.tips.push('Si la basse manque de grain, ajoute un Saturator ou un Amp léger avant l\'EQ.');
+ return mv}
+function gearZones(role){const R=ROLES[role];let zs=R.zones.slice();
+ if((role==='guitar'||role==='lead')&&GEAR.g==='mini')zs=zs.filter(z=>z.n!=='Grésillement').concat([
+  Z('Corps','pk',140,110,180,2,'boost',2,4,1,'Un HP de 4 pouces donne peu de grave : on remet du corps, sans aller sur le terrain de la basse.'),
+  Z('Son petit HP','pk',900,700,1200,-1.5,'cut',1,5,1.2,'Le médium « boîte » typique des petits amplis.'),
+  Z('Mordant','pk',5000,4000,6500,1,'boost',3,3,1,'Ton micro dynamique s\'arrête vers 12 kHz : un peu de mordant ici à la place de l\'air.')]);
+ if((role==='guitar'||role==='lead')&&GEAR.g==='sim')zs=zs.map(z=>z.n==='Grésillement'?Object.assign({},z,{base:-1.5}):z);
+ if(role==='voc'&&GEAR.v==='cond')zs=zs.map(z=>z.n==='Air'?Object.assign({},z,{base:1}):z.n==='Boue'?Object.assign({},z,{base:-2}):z);
+ if(role==='voc'&&GEAR.v==='dyn')zs=zs.map(z=>z.n==='Air'?Object.assign({},z,{base:3}):z);
+ if(role==='acou'&&GEAR.v==='dyn')zs=zs.map(z=>z.n==='Brillance des cordes'?Object.assign({},z,{base:3}):z);
+ return zs}
+function gearTips(s,mv){const r=s.role;
+ if((r==='guitar'||r==='lead')&&GEAR.g==='mini'){mv.hp=80;mv.lp=0;
+  mv.tips.push('Astuce Finn ★ : il enregistrait les guitares dans plusieurs amplis en même temps. Avec le Katana Mini, enregistre à la fois le micro devant le HP et la sortie casque/enregistrement (deux pistes), puis mélange-les : plus de corps que le micro seul.');
+  mv.tips.push('Pour les prises définitives, ton Mustang (2 HP de 12 pouces) donnera beaucoup plus de grave et de largeur que le HP de 4 pouces du Mini.')}
+ if((r==='guitar'||r==='lead')&&GEAR.g==='sim')mv.tips.push('Ampli simulé : la saturation numérique grésille souvent tout en haut, d\'où le High Cut et le creux à 7 kHz. Astuce Finn ★ : duplique la piste DI et passe chaque copie dans un ampli Amped différent, puis mélange les deux du même côté.');
+ if(r==='bass'&&GEAR.b==='dip')mv.tips.push('B.O.D. imite une SansAmp : garde une copie de ta basse sans le plugin et mélange les deux (la copie propre tient le grave, le B.O.D. donne le grain dans les médiums).');
+ if((r==='voc'||r==='bv'||r==='acou')&&GEAR.v==='cond')mv.tips.push('Micro statique : il capte aussi la pièce. Chante à 15–20 cm avec un anti-pop, et mets des couvertures ou un matelas derrière toi : ça enlève l\'écho de la pièce que l\'EQ ne peut pas corriger.');
+ if(r==='acou'&&GEAR.v==='cond')mv.tips.push('Place le micro vers la jonction manche-caisse (14e case), à 20 cm : moins de boum que devant la rosace.');
+}
+function assign(){
+ const info={voc:stems.some(s=>s.role==='voc'||s.role==='bv'),nGtr:stems.filter(s=>s.role==='guitar').length};
+ info.cnt={};const byRole={};stems.forEach(s=>{if(!s.mute)(byRole[s.role]=byRole[s.role]||[]).push(s)});
+ // nombre moyen de pistes du même rôle qui jouent EN MÊME TEMPS (les guitares riff ne jouent pas partout)
+ for(const r in byRole){const L=byRole[r];if(L.length<2){info.cnt[r]=1;continue}const n=Math.max(...L.map(s=>s.an.mask.length));let sum=0,fr=0;
+  for(let i=0;i<n;i++){let c=0;L.forEach(s=>{c+=s.an.mask[i]||0});if(c){sum+=c;fr++}}info.cnt[r]=fr?sum/fr:L.length}
+ let g=0,b=0,t=0,ld=0;info.nLead=stems.filter(s=>s.role==='lead').length;const nt=stems.filter(s=>s.role==='tom').length;
+ stems.forEach(s=>{const R=ROLES[s.role];s.pan=R.pan;
+  const side=/\b(left|gauche|l)\b|_l\b/i.test(s.name)?-1:/\b(right|droite|r)\b|_r\b/i.test(s.name)?1:0;
+  if(s.role==='guitar')s.pan=side||(info.nGtr>1?(g++%2?1:-1):0);
+  if(s.role==='lead')s.pan=side?side*.3:(info.nLead>1?(ld++%2?.3:-.3):.15);
+  if(s.role==='bv')s.pan=b++%2?.6:-.6;
+  if(s.role==='tom')s.pan=nt>1?-.4+.8*t++/(nt-1):0});
+ stems.forEach(s=>{s.mv=computeMoves(s,info)});
+ // guitares riff : même rôle que les rythmiques, mais plus fortes et plus mordantes
+ stems.forEach(s=>{if(s.role!=='guitar'||!/riff/i.test(s.name))return;s.mv.fader+=3;
+  s.mv.eq.push({t:'peaking',f:2500,g:2,q:1,n:'Mordant de la riff',why:'Les riffs portent la mélodie des guitares : un peu plus de mordant pour qu\'ils passent devant le mur de rythmiques.'});s.mv.eq.sort((x,y)=>x.f-y.f);
+  s.mv.tips.unshift('Guitare riff : +3 dB et +2 dB de mordant vers 2,5 kHz par rapport aux autres guitares, pour que les riffs ressortent.')});
+ {const V=stems.filter(s=>s.role==='voc').sort((a,b)=>a.name.localeCompare(b.name,'fr',{numeric:true}));
+  V.slice(1).forEach((s,j)=>{s.mv.fader-=5;s.mv.pan=(j%2?-1:1)*.15;s.mv.dbl=true;s.mv.tips.unshift('Traitée comme une doublure de « '+V[0].name+' » : 5 dB plus bas et à peine décalée ('+panTxt(s.mv.pan)+'). La voix principale reste au centre, la doublure l\'épaissit. Si c\'est une autre voix lead (un autre chanteur), remets-la au centre et au même niveau.')})}
+ {const mx=Math.max(...stems.map(s=>s.mv.fader));stems.forEach(s=>{s.mv.fader=r05(clamp(s.mv.fader-mx,-40,0))})}
+ {const ps=(arr)=>toDb(arr.reduce((t,v)=>t+Math.pow(10,v/10),0)+1e-12),on=stems.filter(s=>!s.mute),av=s=>s.an.rms+10*Math.log10(Math.max(.01,s.an.actFrac));
+  info.estMix=ps(on.map(s=>av(s)+s.mv.gain+s.mv.fader));info.estDrum=ps(on.filter(s=>ROLES[s.role].grp==='d').map(s=>av(s)+s.mv.gain+s.mv.fader));info.estRaw=ps(on.map(av));
+  info.hasRoom=stems.some(s=>s.role==='room');EST=info}
+ // basse contre grosse caisse ★
+ info.kb=null;const k=stems.find(s=>s.role==='kick')||stems.find(s=>s.role==='drums'),ba=stems.find(s=>s.role==='bass');
+ if(k&&ba){const fk=peakIn(k.an.fine,40,120),fb=peakIn(smooth(ba.an.fine),40,250);
+  const near=Math.abs(Math.log2(fb/fk))<.5,cut=near?-3:-2;
+  ba.mv.eq.push({t:'peaking',f:Math.round(fk),g:cut,q:near?2:2.5,n:'Place pour la grosse caisse',finn:true,why:'Un petit creux pile sur le « boum » de ta grosse caisse ('+fz(fk)+'), pour que chacune ait son territoire.'});ba.mv.eq.sort((x,y)=>x.f-y.f);
+  if(near)ba.mv.side=true;info.kb={k,ba,fk,fb,near}}
+ return info}
+const smooth=v=>v.map((x,i)=>(v[i-1]??x)/3+x/3+(v[i+1]??x)/3);
+function peakIn(fine,lo,hi){let bi=-1;F12.forEach((f,i)=>{if(f>=lo&&f<=hi&&(bi<0||fine[i]>fine[bi]))bi=i});return F12[bi]}
+const ROOMV=1;const panTxt=p=>Math.abs(p)<.05?'centre':(p<0?'gauche ':'droite ')+Math.round(Math.abs(p)*100)+' %';
+const PL={
+ cKick:'dbx 160 (Waves) ★ : le compresseur que Finn mettait sur grosse caisse et caisse claire. Règle juste le seuil jusqu\'à la réduction indiquée.',
+ cRoom:'CLA-76 (Waves) ou UADx 1176 : ratio All (tous les boutons), attaque 1 (la plus lente), release 7 (le plus rapide). Écrase fort.',
+ cOpt:'UADx LA-2A ou CLA-2A (Waves) : un seul bouton à tourner (Peak Reduction) jusqu\'à la réduction indiquée. Doux et naturel.',
+ cVoc:'CLA-76 (Waves) avec attaque 1, release 7, ratio 4 : la recette Finn sur une copie de 1176.',
+ cBus:'SSL G-Master Buss Compressor (Waves) : attaque 30 ms, release Auto, ratio 4, 1 à 2 dB de réduction.',
+ cStd:'Pro-C (FabFilter) si tu l\'as, sinon le Compressor de Bitwig : recopie les ms tels quels.',
+ eq:'Pro-Q 3 (FabFilter) : précis pour les coupes et les creux étroits.',
+ eqCol:'Pour la couleur, après Pro-Q : Scheps 73 (Waves), modèle d\'EQ Neve 1073. C\'est l\'EQ qu\'on retrouve sur la grosse caisse et la caisse claire de l\'album blink-182 de 2003. Mets-y les boosts.',
+ eqAir:'Pour l\'air : PuigTec EQP-1A (Waves), High Boost à 10 ou 12 kHz. Ça brille sans agresser.',
+ ds:'Renaissance DeEsser (Waves), ou Pro-DS si tu l\'as.',
+ plate:'Valhalla VintageVerb, mode Plate, couleur 1970s ★ : l\'EMT 250 de Finn était une réverb numérique de cette époque, le genre de machine que VintageVerb imite. Valhalla Plate marche aussi.'};
+function compPlug(r){return r==='kick'||r==='snare'||r==='tom'||r==='drums'?PL.cKick:r==='room'?PL.cRoom:r==='bass'||r==='bv'||r==='acou'?PL.cOpt:r==='voc'?PL.cVoc:r==='oh'?PL.cBus:PL.cStd}
+function eqPlug(s){const r=s.role,P=[PL.eq];if(['guitar','lead','bass','acou','kick','snare','drums'].includes(r))P.push(PL.eqCol);if(['voc','bv','acou','oh'].includes(r))P.push(PL.eqAir);if(s.mv.eq.some(e=>e.dyn))P.push(PL.ds);return P}
+function chainLines(s){const m=s.mv,L=[];
+ L.push(['g','Gain d\'entrée',[[`Tool de Bitwig : gain ${sg(m.gain)} dB`,ROLES[s.role].stage==='peak'?'Pour que les coups tapent vers −6 dB : tous les réglages qui suivent partent de là.':'Pour un niveau moyen de −18 dB : tous les réglages qui suivent partent de là.']]]);
+ const cl=[[`Low Cut ${fz(m.hp)} (24 dB/oct)`,'Enlève le grondement inutile sous l\'instrument.']];if(m.lp)cl.push([`High Cut ${fz(m.lp)}`,'Enlève le grésillement tout en haut.']);
+ if(m.gate)cl.push([`Gate : seuil ≈ ${sg(m.gate.th,0)} dB, release court`,ROLES[s.role].gateAlways?'Coupe tout entre les coups de tom.':'Coupe ce qui traîne entre les coups (le reste de la batterie). Cale le release sur le tempo.']);
+ L.push(['m','Nettoyage',cl]);
+ if(m.eq.length)L.push(['v','EQ',m.eq.map(e=>[(e.dyn?'Dé-esseur ':e.t==='highshelf'?'High Shelf ':'Bell ')+sg(e.g)+' dB '+(e.t==='highshelf'?'dès ':'à ')+fz(e.f)+(e.t==='highshelf'?'':', Q '+nf(e.q))+(e.finn?' ★':''),(e.dyn?'Seulement quand ça siffle, pas en continu. ':'')+e.n+' : '+e.why])]);
+ if(m.comp){const c=m.comp;L.push(['v','Compresseur'+(c.opt?' (facultatif)':''),[[`ratio ${c.ratio}:1 · attaque ${c.atk} ms · relâchement ${c.rel} ms · seuil ≈ ${sg(c.th,0)} dB${c.finn?' ★':''}`,`Ajuste le seuil jusqu'à lire environ ${nf(c.gr)} dB de réduction sur les passages forts. ${c.why}`]]])}
+ if(m.comp2){const c=m.comp2;L.push(['v','Compresseur 2',[[`ratio ${c.ratio}:1 · attaque ${c.atk} ms · relâchement ${c.rel} ms · seuil ≈ ${sg(c.th,0)} dB`,`Encore ${nf(c.gr)} dB de réduction. ${c.why}`]],['UADx LA-2A ou CLA-2A (Waves) : tourne Peak Reduction jusqu\'à ~3 dB de réduction.']])}
+ if(m.side)L[L.length-1][2].push(['Ou : sidechain depuis la grosse caisse, 2–3 dB','Un Compressor sur la basse déclenché par la grosse caisse : la basse s\'efface une fraction de seconde à chaque coup.']);
+ const sd=[];if(m.par)sd.push(['Envoi → « Batterie écrasée » à 0 dB ★','La compression en parallèle qui fait le punch des batteries de Finn.']);
+ if(m.plate)sd.push([`Envoi → « Plaque » ${sg(Math.round(20*Math.log10(m.plate)),0)} dB${s.role==='snare'?' ★':''}`,s.role==='snare'?'Finn mettait une plaque EMT 250 sur la caisse claire sur tous ses mixes.':'Un peu de réverb pour la profondeur.']);
+ if(m.slap)sd.push([`Envoi → « Slap » ${sg(m.slap,0)} dB`,'Un écho unique et court derrière la voix : elle paraît plus grosse sans réverb qui noie. Classique sur les voix punk.']);
+ if(sd.length)L.push(['g','Envois',sd]);
+ L.forEach(x=>{if(x[1]==='EQ')x[3]=eqPlug(s);if(x[1]==='Compresseur'||x[1]==='Compresseur (facultatif)')x[3]=[compPlug(s.role)];if(x[1]==='Envois'){const p=[];if(m.plate)p.push('Plaque : '+PL.plate);if(m.slap)p.push('Slap : ValhallaDelay, mode Tape, 100 ms (ou une double croche au tempo), feedback 0 à 10 %, Low Cut 300 Hz, High Cut 4 kHz, 100 % wet sur la piste d\'effet.');if(p.length)x[3]=p}});
+ L.push(['m','Place dans le mix',[[`Panoramique ${panTxt(m.pan)}${s.role==='guitar'&&Math.abs(m.pan)===1?' ★':''} · fader de départ ${sg(m.fader)} dB`,ROLES[s.role].stereo?'Fichier stéréo : laisse-le large.':s.role==='guitar'?'Finn mettait presque tout soit à fond sur un côté, soit au centre.':'Calé pour que cet instrument tienne sa place dans un mix pop punk (batterie et voix devant). À affiner à l\'oreille.']]]);
+ return L}
+function recipeTxt(s){return'■ '+s.name+' ('+ROLES[s.role].l+')\n'+chainLines(s).map(([,t,ls,pl],i)=>(i+1)+'. '+t+' : '+ls.map(l=>l[0]).join(' · ')+(pl?'\n   Plugin : '+pl.join(' / '):'')).join('\n')+(s.mv.tips.length?'\nAstuce : '+s.mv.tips.join(' '):'')}
+
+// ---------- rendu ----------
+function statPills(a){const P=[],d=a.top-a.low;
+ P.push(`<span class="pill${a.peak>-.3?' bad':''}">Crête ${sg(a.peak)} dB</span>`);P.push(`<span class="pill">Niveau moyen ${sg(a.rms)} dB</span>`);
+ P.push(`<span class="pill">Écart fort/faible ${nf(d)} dB${d>12?' (très variable)':d<4?' (déjà régulier)':''}</span>`);
+ P.push(`<span class="pill">${a.stereo?'Stéréo':'Mono'} · ${mmss(a.dur)}</span>`);if(a.actFrac<.7)P.push(`<span class="pill">Joue ${Math.round(a.actFrac*100)} % du temps</span>`);return P.join('')}
+function cardHTML(s,i){const opts=ORDER.map(r=>`<option value="${r}"${r===s.role?' selected':''}>${ROLES[r].l}</option>`).join('');
+ const rack=chainLines(s).map(([c,t,ls,pl])=>`<div class="mod ${c}"><h4>${esc(t)}</h4><ul>${ls.map(l=>`<li>${esc(l[0]).replace(' ★',' <span class="star">★</span>')}<small>${esc(l[1])}</small></li>`).join('')}</ul>${pl?`<div class="plug">${pl.map(p=>`<p>🔌 ${esc(p).replace('★','<span class="star">★</span>')}</p>`).join('')}</div>`:''}</div>`).join('');
+ return`<article class="card" data-i="${i}"><div class="chead"><h3>${esc(s.name)}</h3><select data-act="role" aria-label="Instrument">${opts}</select>
+ <button class="tog" data-act="solo" aria-pressed="${!!s.solo}">Solo</button><button class="tog" data-act="mute" aria-pressed="${!!s.mute}">Muet</button><button data-act="copy">Copier</button><button data-act="del" aria-label="Retirer">✕</button></div>
+ <div class="stats">${statPills(s.an)}${s.auto?`<span class="pill" style="border-color:var(--v);color:var(--v)">Auto : ${s.auto.ride?'suivi de volume ±'+nf(s.auto.maxR)+' dB':''}${s.auto.ride&&s.auto.up?' · ':''}${s.auto.up?'refrains +'+nf(s.auto.up)+' dB':''}${s.auto.spans&&s.auto.spans.length?' · solo +6 dB, recentré : '+s.auto.spans.slice(0,4).map(([a,b])=>mmss(a)+'–'+mmss(b)).join(', ')+(s.auto.spans.length>4?'…':''):''}</span>`:''}</div>${s.mv.warn.map(w=>`<p class="warn">${esc(w)}</p>`).join('')}
+ <div class="cbody"><div><div class="eqfig"><canvas id="cv${i}"></canvas></div><p class="leg"><span><i style="background:var(--mut)"></i>Ta piste</span><span><i style="background:var(--v)"></i>L'EQ proposé</span></p>${s.mv.tips.map(t=>`<p class="tip">${esc(t).replace('★','<span class="star">★</span>')}</p>`).join('')}</div><div class="rack">${rack}</div></div></article>`}
+function css(v){return getComputedStyle(document.body).getPropertyValue(v).trim()}
+function color(v){const d=document.createElement('i');d.style.color='var('+v+')';document.body.appendChild(d);const c=getComputedStyle(d).color;d.remove();return c}
+const FX=[];for(let i=0;i<220;i++)FX.push(20*Math.pow(1000,i/219));
+function respDb(m){const c=getCtx(),fs=new Float32Array(FX),mag=new Float32Array(FX.length),ph=new Float32Array(FX.length),tot=new Float32Array(FX.length);
+ const add=n=>{n.getFrequencyResponse(fs,mag,ph);for(let k=0;k<FX.length;k++)tot[k]+=20*Math.log10(mag[k]+1e-9)};
+ if(m.hp){const f=bq(c,'highpass',m.hp);add(f);add(f)}if(m.lp){const f=bq(c,'lowpass',m.lp);add(f);add(f)}m.eq.forEach(e=>add(bq(c,e.t,e.f,e.q,e.g)));return tot}
+function setup(cv){const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;cv.width=Math.max(1,r.width*d);cv.height=Math.max(1,r.height*d);const g=cv.getContext('2d');g.setTransform(d,0,0,d,0,0);return{g,w:r.width,h:r.height}}
+const xOf=(f,w)=>Math.log(f/20)/Math.log(1000)*w;
+function grid(g,w,h,ink){g.strokeStyle=ink;g.globalAlpha=.25;g.lineWidth=1;g.font='11px Inter,sans-serif';g.fillStyle=ink;
+ [100,1000,10000].forEach(f=>{const x=xOf(f,w);g.beginPath();g.moveTo(x,0);g.lineTo(x,h);g.stroke()});g.globalAlpha=.8;
+ [[50,'50'],[100,'100'],[300,'300'],[1000,'1k'],[3000,'3k'],[10000,'10k']].forEach(([f,t])=>g.fillText(t,xOf(f,w)+3,h-5));g.globalAlpha=1}
+function draw(i){const s=stems[i],cv=$('cv'+i);if(!cv)return;const{g,w,h}=setup(cv),mut=color('--mut'),vio=color('--v'),ink=color('--ink');
+ g.clearRect(0,0,w,h);grid(g,w,h,mut);const a=s.an,mx=Math.max(...a.fine);
+ g.beginPath();g.moveTo(0,h);F12.forEach((f,k)=>{if(f>20000)return;const y=h-clamp((a.fine[k]-mx+54)/54,0,1)*h*.62;g.lineTo(xOf(f,w),y)});g.lineTo(w,h);g.closePath();g.fillStyle=mut;g.globalAlpha=.22;g.fill();g.globalAlpha=1;
+ const y0=h*.42,sc=h*.03;g.strokeStyle=mut;g.setLineDash([4,4]);g.beginPath();g.moveTo(0,y0);g.lineTo(w,y0);g.stroke();g.setLineDash([]);
+ const t=respDb(s.mv);g.strokeStyle=vio;g.lineWidth=2.5;g.beginPath();FX.forEach((f,k)=>{const y=y0-clamp(t[k],-14,12)*sc;k?g.lineTo(xOf(f,w),y):g.moveTo(xOf(f,w),y)});g.stroke();
+ g.fillStyle=vio;s.mv.eq.forEach(e=>{const x=xOf(e.f,w),y=y0-clamp(e.g,-14,12)*sc;g.beginPath();g.arc(x,y,4,0,7);g.fill()});
+ g.fillStyle=ink;g.font='600 11px Inter,sans-serif';g.fillText('+6 dB',4,y0-6*sc+4);g.fillText('−6 dB',4,y0+6*sc+4)}
+// ---------- automatismes : suivi de voix + refrains ----------
+function automate(){const on=stems.filter(s=>!s.mute&&s.an.mask);if(!on.length)return;const N=Math.max(...on.map(s=>s.an.mask.length));
+ const den=new Float32Array(N);on.forEach(s=>{for(let i=0;i<s.an.mask.length;i++)den[i]+=s.an.mask[i]});
+ const act=[...den].filter(v=>v>0).sort((a,b)=>a-b),hi=act.length?act[Math.floor(.7*(act.length-1))]:99,lo=act.length?act[Math.floor(.3*(act.length-1))]:0;
+ let lift=new Float32Array(N);for(let i=0;i<N;i++)lift[i]=hi>lo?clamp((den[i]-lo)/(hi-lo),0,1):0;lift=smoothCurve(lift,.92);
+ // solos : guitare qui joue sans sa jumelle (left/right) pendant que personne ne chante
+ const V=new Uint8Array(N);on.filter(s=>s.role==='voc'||s.role==='bv').forEach(s=>s.an.mask.forEach((v,i)=>{if(v)V[i]=1}));
+ const key=n=>n.toLowerCase().replace(/\b(left|right|gauche|droite|l|r)\b|_[lr]\b/g,'').replace(/\s+/g,' ').trim();
+ const G=on.filter(s=>s.role==='guitar'||s.role==='lead'),soloAny=new Float32Array(N);
+ G.forEach(s=>{const mates=G.filter(o=>o!==s&&key(o.name)===key(s.name));let m=new Float32Array(N);
+  for(let i=0;i<N;i++){const me=s.an.mask[i]||0,mate=mates.some(o=>o.an.mask[i]);m[i]=me&&!mate&&!V[i]&&(mates.length||s.role==='lead')?1:0}
+  // garder seulement les passages d'au moins 2 s, combler les trous < 1 s
+  let i=0;while(i<N){if(!m[i]){let j=i;while(j<N&&!m[j])j++;if(i>0&&j<N&&j-i<10)for(let k=i;k<j;k++)m[k]=1;i=j}else i++}
+  i=0;while(i<N){if(m[i]){let j=i;while(j<N&&m[j])j++;if(j-i<20)for(let k=i;k<j;k++)m[k]=0;i=j}else i++}
+  s.soloMask=m.some(v=>v)?m:null;if(s.soloMask)for(let k=0;k<N;k++)soloAny[k]=Math.max(soloAny[k],m[k])});
+ const soloSm=smoothCurve(soloAny,.85);
+ stems.forEach(s=>{s.auto=null;const r=s.role,up=r==='guitar'?1.5:r==='voc'?1:r==='bv'?1.5:r==='lead'?1:0,ride=r==='voc'||r==='bv',isG=r==='guitar'||r==='lead';if(!up&&!ride)return;
+  const sm=s.soloMask?smoothCurve(s.soloMask,.85):null;
+  const L=s.an.lvl,M=s.an.mask,ref=(()=>{const v=L.filter((x,i)=>M[i]).sort((a,b)=>a-b);return v.length?v[Math.floor(v.length/2)]:0})();
+  let g=new Float32Array(L.length),post=new Float32Array(L.length),prev=0,maxR=0;for(let i=0;i<L.length;i++){if(ride&&M[i]){prev=clamp((ref-L[i])*.5,-4,4)}g[i]=ride?prev:0;post[i]=up*(lift[i]||0)+(sm?6*sm[i]-up*(lift[i]||0):(isG?-2*(soloSm[i]||0)-1.5*(V[i]||0):0));maxR=Math.max(maxR,Math.abs(ride?prev:0))}
+  g=smoothCurve(g,.7);post=smoothCurve(post,.7);let pan=null,spans=[];
+  if(sm){const base=s.mv.pan,tgt=Math.sign(base||1)*.25;pan=new Float32Array(L.length);for(let i=0;i<L.length;i++)pan[i]=clamp(base+(tgt-base)*(sm[i]||0),-1,1);
+   let i=0;while(i<s.soloMask.length){if(s.soloMask[i]){let j=i;while(j<s.soloMask.length&&s.soloMask[j])j++;spans.push([i/10,j/10]);i=j}else i++}}
+  s.auto={g,ride,up,maxR,pan,spans,post:ride||true?post:null};s.autoBuf=null})}
+function autoPan(G,t0,off){stems.forEach((s,i)=>{const n=G.nodes[i];
+ if(n.ag){const A=n.ag.gain;A.cancelScheduledValues(0);if(FL.auto&&s.auto&&s.auto.post){const a=s.auto.post,k=Math.min(a.length-1,Math.floor(off*10)),c=Float32Array.from(a.slice(k),v=>lin(v));if(c.length>1)try{A.setValueCurveAtTime(c,t0,c.length/10)}catch(e){A.value=1}else A.value=1}else A.value=1}
+ if(!n.pan)return;const P=n.pan.pan;P.cancelScheduledValues(0);
+ if(!FL.auto||!s.auto||!s.auto.pan){P.value=s.mv.pan;return}const a=s.auto.pan,k=Math.min(a.length-1,Math.floor(off*10)),c=a.slice(k);
+ if(c.length<2){P.value=a[a.length-1];return}try{P.setValueCurveAtTime(c,t0,c.length/10)}catch(e){P.value=s.mv.pan}})}
+function smoothCurve(a,k){const o=new Float32Array(a.length);let y=a[0]||0;for(let i=0;i<a.length;i++){y=k*y+(1-k)*a[i];o[i]=y}y=o[o.length-1]||0;for(let i=o.length-1;i>=0;i--){y=k*y+(1-k)*o[i];o[i]=y}return o}
+function autoBuf(s){if(!FL.auto||!s.auto)return s.buf;if(s.autoBuf)return s.autoBuf;const b=s.buf,sr=b.sampleRate,hop=Math.max(1,Math.round(sr*.1)),g=s.auto.g,c=getCtx(),o=c.createBuffer(b.numberOfChannels,b.length,sr);
+ for(let ch=0;ch<b.numberOfChannels;ch++){const x=b.getChannelData(ch),y=o.getChannelData(ch);for(let i=0;i<x.length;i++){const p=i/hop-.5,k=Math.max(0,Math.min(g.length-1,Math.floor(p))),u=clamp(p-k,0,1),db=g[k]*(1-u)+(g[Math.min(g.length-1,k+1)]||0)*u;y[i]=x[i]*Math.pow(10,db/20)}}
+ return s.autoBuf=o}
+// ---------- balance statique mesurée après traitement ----------
+const FAMN={drums:'Batterie',voc:'Voix lead',guitar:'Guitares',lead:'Guitare solo',bass:'Basse',bv:'Chœurs',acou:'Acoustique',other:'Autres'};
+const TGT={drums:0,voc:3,guitar:0,lead:1,bass:-3,bv:-3,acou:-5,other:-8};
+let UOFF={};try{UOFF=JSON.parse(localStorage.getItem('mixpunk-bal')||'{}')||{}}catch(e){}
+let BALRES=null;
+const famOf=s=>ROLES[s.role].grp==='d'?'drums':(FAMN[s.role]?s.role:'other');
+function renderLvl(){const t=$('lvlT');if(!t)return;$('secBal').hidden=!stems.length;
+ t.innerHTML='<tr><th>Piste</th><th>Crête</th><th>Moyenne</th><th>Gain</th></tr>'+stems.map(s=>`<tr><td>${esc(s.name)}</td><td class="n">${sg(s.an.peak)} dB</td><td class="n">${sg(s.an.rms)} dB</td><td class="n" style="color:var(--v);font-weight:600">${sg(s.mv.gain)} dB</td></tr>`).join('')}
+function renderBal(){const el=$('balB');if(!el)return;if(!BALRES){el.innerHTML='<p class="small">Mesure en cours…</p>';return}
+ const ref=BALRES.ref,fams=Object.keys(BALRES.L),X=v=>clamp((v+12)/20,0,1)*100;
+ el.innerHTML=fams.map(f=>{const rel=BALRES.L[f]-BALRES.L[ref],tg=(TGT[f]+(UOFF[f]||0))-(TGT[ref]+(UOFF[ref]||0));
+  return`<div class="bf"><b>${FAMN[f]}<br><span class="small" style="font-weight:400">${f===ref?"référence":sg(rel)+" dB"}</span></b><div class="tr" title="mesuré ${sg(rel)} dB, visé ${sg(tg)} dB"><i class="br" style="width:${X(rel)}%"></i><i class="tg" style="left:calc(${X(tg)}% - 1px)"></i></div><div class="bt"><button data-f="${f}" data-d="-1" aria-label="${FAMN[f]} moins fort">−</button><span>${sg(UOFF[f]||0,0)} dB</span><button data-f="${f}" data-d="1" aria-label="${FAMN[f]} plus fort">+</button></div></div>`}).join('')}
+async function balancePass(on,t0,len,sr,id){
+ const fams=[...new Set(on.map(famOf))];if(fams.length<2){BALRES=null;return}
+ const ref=fams.includes('drums')?'drums':fams.includes('voc')?'voc':fams[0];
+ const f0=Math.floor(t0*10),famLevel=async f=>{const mem=on.filter(s=>famOf(s)===f);
+  const oc=new OfflineAudioContext(2,Math.ceil(len*sr),sr),G=graph(oc,false);
+  stems.forEach((s,i)=>{G.nodes[i].so.gain.value=mem.includes(s)?gateVal(i):0;const b=oc.createBufferSource();b.buffer=autoBuf(s);b.connect(G.nodes[i].inG);b.start(0,t0)});autoPan(G,0,t0);
+  const r=await oc.startRendering(),L=r.getChannelData(0),Rr=r.getChannelData(1),hop=Math.round(sr*.1),a=Math.exp(-2*Math.PI*100/sr);let y=0,xp=0,e=0,n=0;
+  for(let k=0;k*hop<L.length;k++){let fe=0;const st=k*hop,en=Math.min(L.length,st+hop);for(let i=st;i<en;i++){const x=(L[i]+Rr[i])/2;y=a*(y+x-xp);xp=x;fe+=y*y}
+   if(mem.some(s=>s.an.mask[f0+k])){e+=fe;n+=en-st}}
+  return n?toDb(e/n):-120};
+ let Lv={};for(let it=0;it<3;it++){Lv={};for(const f of fams){Lv[f]=await famLevel(f);if(id!==calId)return}
+  if(it===2)break;
+  fams.forEach(f=>{if(f===ref||Lv[f]<-100)return;const want=(TGT[f]+(UOFF[f]||0))-(TGT[ref]+(UOFF[ref]||0)),d=clamp(want-(Lv[f]-Lv[ref]),-12,12);
+   if(Math.abs(d)>.3)on.filter(s=>famOf(s)===f).forEach(s=>{s.mv.fader+=d})})}
+ const mx=Math.max(...stems.map(s=>s.mv.fader));stems.forEach(s=>{s.mv.fader=r05(clamp(s.mv.fader-mx,-40,0))});
+ BALRES={L:Lv,ref};
+ $('list').innerHTML=stems.map(cardHTML).join('');stems.forEach((s,i)=>draw(i));renderBal()}
+// calage réel : on mesure 30 s du passage le plus chargé, sans la colle
+let CAL=Promise.resolve(),calId=0;
+function calibrate(){const id=++calId;CAL=(async()=>{if(!stems.length)return;await new Promise(r=>setTimeout(r,20));if(id!==calId)return;
+ const on=stems.filter(s=>!s.mute),N=Math.max(...on.map(s=>s.an.mask.length)),den=new Float32Array(N);on.forEach(s=>s.an.mask.forEach((v,i)=>den[i]+=v));
+ const W=300;let best=0,bi=0,acc=0;for(let i=0;i<N;i++){acc+=den[i];if(i>=W)acc-=den[i-W];if(acc>best){best=acc;bi=Math.max(0,i-W+1)}}
+ const t0=bi*.1,len=Math.min(30,dur()-t0),sr=getCtx().sampleRate;if(len<1)return;
+ const sv=FL.glue;FL.glue=false;const e0=Object.assign({},EST);EST.estMix=-16;
+ const meas=async sel=>{const oc=new OfflineAudioContext(2,Math.ceil(len*sr),sr),G=graph(oc,false);stems.forEach((s,i)=>{G.nodes[i].so.gain.value=sel(s)?gateVal(i):0;const b=oc.createBufferSource();b.buffer=autoBuf(s);b.connect(G.nodes[i].inG);b.start(0,t0)});autoPan(G,0,t0);
+  const r=await oc.startRendering(),L=r.getChannelData(0),R=r.getChannelData(1);let e=0;for(let i=0;i<L.length;i++)e+=L[i]*L[i]+R[i]*R[i];return toDb(e/(2*L.length))};
+ try{await balancePass(on,t0,len,sr,id);if(id!==calId)return;
+  const m=await meas(()=>true),d=await meas(s=>ROLES[s.role].grp==='d');if(id!==calId)return;
+  EST.estMix=m;EST.estDrum=d;EST.post=0;if(sv){FL.glue=true;const m2=await meas(()=>true);FL.glue=false;if(id!==calId)return;EST.post=clamp(-16-m2,-20,6)}
+  let re=0;on.forEach(s=>{const x=s.buf.getChannelData(0),y=s.buf.numberOfChannels>1?s.buf.getChannelData(1):x,a=Math.floor(t0*sr),b=Math.min(x.length,a+Math.floor(len*sr));for(let i=a;i<b;i++)re+=(x[i]*x[i]+y[i]*y[i])/2});
+  EST.estMix=m;EST.estDrum=d;EST.estRaw=toDb(re/(len*sr))}catch(e){Object.assign(EST,e0)}
+ FL.glue=sv;G=null;if(playing){stop();play()}})();return CAL}
+function renderAll(){const info=assign();automate();BALRES=null;renderLvl();renderBal();calibrate();
+ $('list').innerHTML=stems.length?stems.map(cardHTML).join(''):'<div class="empty">Dépose tes pistes en haut.</div>';
+ stems.forEach((s,i)=>draw(i));$('tools').hidden=!stems.length;$('player').hidden=!stems.length;
+ renderConf(info);renderBus();$('secExp').hidden=!stems.length;$('secEar').hidden=!stems.length;G=null;if(playing){stop();play()}}
+function renderConf(info){const B=[];
+ if(info.kb){const{fk,fb,near}=info.kb;B.push(`<div class="box"><h3>Basse contre grosse caisse <span class="star">★</span></h3><p>${near?`Elles se battent autour de ${fz(fk)}–${fz(fb)}. J'ai ajouté un creux de 3 dB dans la basse sur le boum de la grosse caisse. Si ça ne suffit pas, passe au sidechain (voir la fiche basse).`:fk<fb?`Bonne base : la grosse caisse tient le très grave (${fz(fk)}), la basse est juste au-dessus (${fz(fb)}). J'ai juste creusé la basse de 2 dB à ${fz(fk)}.`:`La basse descend sous la grosse caisse (${fz(fb)} contre ${fz(fk)}). Garde-lui le très grave et mise sur le clic de la grosse caisse pour qu'elle reste lisible.`}</p><div class="kb"><canvas id="kbc"></canvas></div><p class="leg"><span><i style="background:var(--v)"></i>Grosse caisse</span><span><i style="background:var(--g)"></i>Basse</span></p></div>`)}
+ else if(stems.length)B.push(`<div class="box"><h3>Basse contre grosse caisse <span class="star">★</span></h3><p>Ajoute une piste de grosse caisse (ou ta batterie stéréo) et une piste de basse pour voir qui prend quelle place dans le grave.</p></div>`);
+ const v=stems.find(s=>s.role==='voc'),gs=stems.filter(s=>s.role==='guitar');
+ if(v&&gs.length){const ov=gs.map(s=>bump(s.an,2400,3800)).reduce((x,y)=>x+y,0)/gs.length;
+  B.push(`<div class="box"><h3>Voix contre guitares</h3><p>La voix a besoin de la zone 2,5–4 kHz pour être comprise. ${ov>1?`Tes guitares sont chargées là (${sg(ov)} dB) :`:'Tes guitares ne débordent pas trop là, mais'} j'ai mis un petit creux dans chaque guitare à 3 kHz et un peu de présence dans la voix. Mets la voix légèrement plus forte que ce que tu crois : en pop punk, elle est devant.</p></div>`)}
+ $('conf').innerHTML=B.join('');$('secMix').hidden=!B.length;
+ if(info.kb){const cv=$('kbc'),{g,w,h}=setup(cv),vio=color('--v'),grn=color('--g'),mut=color('--mut'),X=f=>Math.log(f/30)/Math.log(500/30)*w;
+  g.strokeStyle=mut;g.globalAlpha=.6;g.font='11px Inter,sans-serif';g.fillStyle=mut;[50,100,200,400].forEach(f=>{g.fillText(f+' Hz',X(f)+3,h-5);g.beginPath();g.moveTo(X(f),0);g.lineTo(X(f),h-16);g.stroke()});g.globalAlpha=1;
+  [[info.kb.k.an.fine,vio],[smooth(info.kb.ba.an.fine),grn]].forEach(([fi,col])=>{const idx=F12.map((f,i)=>i).filter(i=>F12[i]>=30&&F12[i]<=500),mx=Math.max(...idx.map(i=>fi[i]));g.strokeStyle=col;g.lineWidth=2.5;g.beginPath();idx.forEach((i,j)=>{const y=(h-20)-clamp((fi[i]-mx+30)/30,0,1)*(h-30);j?g.lineTo(X(F12[i]),y):g.moveTo(X(F12[i]),y)});g.stroke()})}}
+function renderBus(){if(!stems.length){$('secBus').hidden=true;return}$('secBus').hidden=false;const B=[];
+ const hasD=stems.some(s=>ROLES[s.role].grp==='d'),hasPl=stems.some(s=>s.mv.plate);
+ if(hasD)B.push(`<div class="box"><h3>Batterie écrasée <span class="star">★</span></h3><p>Piste d'effet qui reçoit grosse caisse, caisse claire et toms. <b>dbx 160 (Waves)</b> ★, le compresseur de Finn, ou <b>CLA-76</b> : ratio 10:1 (All sur CLA-76), attaque lente (sur CLA-76 : 1), relâchement le plus court possible (sur CLA-76 : 7), seuil bas pour lire 8 à 10 dB de réduction. Monte cette piste doucement sous la batterie jusqu'à sentir le punch, sans entendre l'écrasement. Finn compressait très peu sur chaque fût et beaucoup plus fort sur un deuxième étage : c'est ce principe.</p></div>`,
+  `<div class="box"><h3>Groupe Batterie</h3><p>Mets toutes les pistes de batterie dans un groupe. Dessus, <b>SSL G-Master Buss Compressor</b> (Waves) léger : ratio 4:1, attaque 30 ms, relâchement rapide, 1 à 2 dB de réduction, pour coller le kit.</p></div>`);
+ if(hasPl)B.push(`<div class="box"><h3>Plaque <span class="star">★</span></h3><p>Piste d'effet avec <b>Valhalla VintageVerb</b>, mode Plate, couleur 1970s : le plus proche de l'EMT 250 de Finn. Durée 1,2 à 1,8 s, pré-délai 15 ms, Low Cut à 300 Hz sur la réverb pour ne pas noyer le grave. Finn en mettait une sur la caisse claire sur tous ses mixes.</p></div>`);
+ if(stems.some(s=>s.mv.slap))B.push(`<div class="box"><h3>Slap (écho voix)</h3><p>Piste d'effet avec <b>ValhallaDelay</b>, mode Tape : 100 ms (ou une double croche au tempo), feedback 0 à 10 %, Low Cut 300 Hz, High Cut 4 kHz, 100 % wet. Un seul écho court : la voix paraît plus grosse et reste devant, sans réverb qui noie.</p></div>`);
+ B.push(`<div class="box"><h3>Master</h3><p>Ne mets rien sur le master pendant le mix. Garde les crêtes du mix entre −6 et −3 dB : c'est la marge dont <b>Master Punk</b> a besoin pour le rendre fort ensuite.</p></div>`);
+ $('bus').innerHTML=B.join('')}
+function renderFull(){$('secFull').hidden=!full;if(!full)return;const a=full.an;
+ const nm=v=>{const m=(v[1]+v[2]+v[3]+v[4]+v[5]+v[6])/6;return v.map(x=>x-m)},me=nm(a.oct),tg=nm(TARGET),L=[];
+ if(a.peak>-1)L.push(['nt','Crête '+sg(a.peak),'Ton mix tape trop haut. Baisse tous les faders (ou le groupe) pour que les crêtes restent sous −6 à −3 dB avant le mastering.']);
+ else L.push(['nt','Crête '+sg(a.peak),'Bonne marge pour le mastering.']);
+ me.forEach((v,i)=>{const d=v-tg[i];if(Math.abs(d)<1.5)return;L.push([d>0?'dn':'up',sg(d)+' dB',`<b>${BL[i]} : ${d>0?'trop':'pas assez'}.</b> À regarder du côté : ${CULPRIT[i]}.`])});
+ if(a.wLow>-8)L.push(['nt','Grave large','Le grave part sur les côtés. Garde grosse caisse et basse au centre.']);
+ if(L.length===1)L.push(['nt','OK','Rien ne s\'écarte de plus de 1,5 dB du son pop punk.']);
+ $('full').innerHTML=L.map(([c,t,x])=>`<div class="dgi"><span class="tag ${c}">${t}</span><p>${x}</p></div>`).join('')}
+
+// ---------- chargement ----------
+async function load(files,isFull){const c=getCtx();for(const f of files){
+ $('status').textContent='Analyse de '+f.name+'…';await new Promise(r=>setTimeout(r,30));
+ try{const buf=await c.decodeAudioData(await f.arrayBuffer()),an=analyse(buf),name=f.name.replace(/\.[^.]+$/,'');
+  if(isFull)full={name,an};else stems.push({name,buf,an,role:guess(name)})}catch(e){$('status').textContent='Impossible de lire '+f.name+' (exporte-le en WAV).';return}}
+ $('status').textContent=isFull?'Morceau analysé.':stems.length+' piste'+(stems.length>1?'s':'')+' analysée'+(stems.length>1?'s':'')+'. Vérifie l\'instrument de chaque piste.';
+ if(isFull)renderFull();else renderAll()}
+[['gG','g'],['gB','b'],['gV','v']].forEach(([id,k])=>{const el=$(id);try{const v=localStorage.getItem('mixpunk-'+k);if(v)el.value=v}catch(e){}GEAR[k]=el.value;el.onchange=()=>{GEAR[k]=el.value;try{localStorage.setItem('mixpunk-'+k,el.value)}catch(e){}if(stems.length)renderAll()}});
+$('vst').onchange=e=>{VST=e.target.checked;$('vstBox').dataset.on=VST;if(stems.length)renderAll()};
+try{if(localStorage.getItem('mixpunk-vst')==='1'){$('vst').checked=true;VST=true;$('vstBox').dataset.on='true'}}catch(e){}
+$('vst').addEventListener('change',e=>{try{localStorage.setItem('mixpunk-vst',e.target.checked?'1':'0')}catch(x){}});
+$('fileS').onchange=e=>{load([...e.target.files],false);e.target.value=''};
+$('fileF').onchange=e=>{load([...e.target.files].slice(0,1),true);e.target.value=''};
+[['dropS',false],['dropF',true]].forEach(([id,fl])=>{const d=$(id);d.ondragover=e=>{e.preventDefault();d.classList.add('over')};d.ondragleave=()=>d.classList.remove('over');d.ondrop=e=>{e.preventDefault();d.classList.remove('over');const fs=[...e.dataTransfer.files];load(fl?fs.slice(0,1):fs,fl)}});
+$('list').addEventListener('change',e=>{const c=e.target.closest('.card');if(!c||e.target.dataset.act!=='role')return;stems[+c.dataset.i].role=e.target.value;renderAll()});
+$('list').addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(!b)return;const i=+b.closest('.card').dataset.i,s=stems[i],a=b.dataset.act;
+ if(a==='solo'||a==='mute'){s[a]=!s[a];b.setAttribute('aria-pressed',s[a]);applySolo()}
+ if(a==='copy')copy(recipeTxt(s),b);if(a==='del'){stems.splice(i,1);renderAll()}});
+function copy(t,b){const ok=()=>{const o=b.textContent;b.textContent='Copié ✓';setTimeout(()=>b.textContent=o,1400)};
+ try{navigator.clipboard.writeText(t).then(ok,()=>showBox(t))}catch(e){showBox(t)}}
+function showBox(t){const x=$('copyBox');x.hidden=false;x.value=t;x.focus();x.select()}
+$('copyAll').onclick=e=>copy('MIX PUNK, base façon Jerry Finn\nOrdre : batterie avec ambiance → voix → basse contre grosse caisse → guitares.\n\n'+stems.map(recipeTxt).join('\n\n')+'\n\n'+[...$('bus').querySelectorAll('.box')].map(b=>'■ '+b.querySelector('h3').textContent.replace(' ★','')+' : '+b.querySelector('p').textContent).join('\n'),e.currentTarget);
+$('clear').onclick=()=>{stop();offset=0;stems.length=0;renderAll();$('status').textContent=''};
+
+// ---------- écoute ----------
+let G=null,playing=false,startAt=0,offset=0,mode='P',srcs=[];
+function bq(c,type,f,q,g){const x=c.createBiquadFilter();x.type=type;x.frequency.value=f;x.Q.value=q!==undefined?q:(type==='lowpass'||type==='highpass'?-3.0103:.707);if(g!==undefined)x.gain.value=g;return x}
+function onepole(x,fc,sr){const a=Math.exp(-2*Math.PI*fc/sr),o=new Float32Array(x.length);let y=0;for(let i=0;i<x.length;i++){y=(1-a)*x[i]+a*y;o[i]=y}return o}
+function plateIR2(c){const sr=c.sampleRate,len=Math.floor(sr*2.2),pre=Math.floor(sr*.02),b=c.createBuffer(2,len,sr);
+ for(let ch=0;ch<2;ch++){const n=new Float32Array(len);for(let i=0;i<len;i++)n[i]=Math.random()*2-1;const l1=onepole(n,500,sr),l2=onepole(n,4500,sr),d=b.getChannelData(ch);
+  for(let i=pre;i<len;i++){const t=(i-pre)/sr,e=T=>Math.pow(10,-3*t/T),fade=Math.min(1,t/.004);d[i]=fade*(l1[i]*e(1.6)*1.6+(l2[i]-l1[i])*e(1.5)+(n[i]-l2[i])*e(.75)*.6)*.35}}return b}
+function roomIR(c){const sr=c.sampleRate,len=Math.floor(sr*.6),b=c.createBuffer(2,len,sr),taps=[[.007,.7],[.011,.55],[.017,.5],[.023,.4],[.031,.35],[.041,.3]];
+ for(let ch=0;ch<2;ch++){const n=new Float32Array(len);for(let i=0;i<len;i++)n[i]=Math.random()*2-1;const l=onepole(n,6000,sr),d=b.getChannelData(ch);
+  taps.forEach(([t,a],j)=>{const k=Math.floor((t+(ch?.0013*j:0))*sr);if(k<len)d[k]+=a*(j%2?-1:1)});
+  for(let i=0;i<len;i++){const t=i/sr;d[i]+=l[i]*Math.pow(10,-3*t/.45)*.25*Math.min(1,t/.01)}}return b}
+function plateIR(c){const len=Math.floor(c.sampleRate*1.8),pre=Math.floor(c.sampleRate*.015),b=c.createBuffer(2,len,c.sampleRate);
+ for(let ch=0;ch<2;ch++){const d=b.getChannelData(ch);let y=0;for(let i=pre;i<len;i++){const t=(i-pre)/c.sampleRate;y+=.45*((Math.random()*2-1)-y);d[i]=y*Math.pow(10,-3*t/1.5)*.5}}return b}
+function graph(c,live){const gn=v=>{const x=c.createGain();x.gain.value=v;return x};
+ let out;if(live){out=c.createDynamicsCompressor();out.threshold.value=-1;out.ratio.value=20;out.attack.value=.002;out.release.value=.1;out.knee.value=0}else out=gn(1);out.connect(c.destination);
+ // volume égal entre brut et mix (indispensable pour comparer à l'oreille)
+ const trP=lin(clamp(-16-(EST.estMix??-16),-30,30)),trR=lin(clamp(-16-(EST.estRaw??-16),-30,30));
+ const proc=gn(!live||mode==='P'?1:0),raw=gn(live&&mode!=='P'?trR:0);raw.connect(out);
+ const bus=gn(trP);proc.connect(bus);let bl=bus;
+ if(FL.glue){const sh=c.createWaveShaper();sh.curve=(()=>{const n=2048,a=new Float32Array(n);for(let i=0;i<n;i++){const x=i/(n-1)*2-1;a[i]=Math.tanh(1.4*x)/Math.tanh(1.4)}return a})();sh.oversample='4x';
+  const mc=c.createDynamicsCompressor();mc.threshold.value=-12;mc.ratio.value=2;mc.attack.value=.03;mc.release.value=.2;mc.knee.value=6;bl.connect(sh);sh.connect(mc);bl=mc}
+ const post=gn(lin(FL.glue?(EST.post||0):0));bl.connect(post);post.connect(out);
+ const drum=gn(1);if(FL.glue){const dc=c.createDynamicsCompressor();dc.threshold.value=clamp((EST.estDrum??-20)+5,-60,0);dc.ratio.value=3;dc.attack.value=.03;dc.release.value=.1;dc.knee.value=4;drum.connect(dc);dc.connect(proc)}else drum.connect(proc);
+ const rmIn=gn(1),rcv=c.createConvolver();rcv.buffer=roomIR(c);const rH=bq(c,'highpass',150),rO=gn(1);rmIn.connect(rcv);rcv.connect(rH);rH.connect(rO);rO.connect(drum);
+ const smIn=gn(1),sm=c.createDynamicsCompressor();sm.threshold.value=-34;sm.ratio.value=20;sm.attack.value=.03;sm.release.value=.04;sm.knee.value=0;const smO=gn(.5);smIn.connect(sm);sm.connect(smO);smO.connect(drum);
+ const slIn=gn(1),dly=c.createDelay(1);dly.delayTime.value=.105;const slH=bq(c,'highpass',300),slL=bq(c,'lowpass',4000),slO=gn(1);slIn.connect(dly);dly.connect(slH);slH.connect(slL);slL.connect(slO);slO.connect(proc);
+ const plIn=gn(1),plH=bq(c,'highpass',300),cv=c.createConvolver();cv.buffer=plateIR2(c);const plO=gn(1);plIn.connect(plH);plH.connect(cv);cv.connect(plO);plO.connect(proc);
+ const nodes=stems.map(s=>{const m=s.mv,inG=gn(lin(m.gain));let last=inG;const add=n=>{last.connect(n);last=n};
+  if(FL.eq){if(m.hp){add(bq(c,'highpass',m.hp));add(bq(c,'highpass',m.hp))}if(m.lp){add(bq(c,'lowpass',m.lp));add(bq(c,'lowpass',m.lp))}}
+  m.eq.forEach(e=>{if(!e.dyn){if(FL.eq)add(bq(c,e.t,e.f,e.q,e.g));return}if(!FL.comp)return;
+   const i=gn(1),o=gn(1),l1=bq(c,'lowpass',5500),l2=bq(c,'lowpass',5500),h1=bq(c,'highpass',5500),h2=bq(c,'highpass',5500),k=c.createDynamicsCompressor();
+   k.threshold.value=-36;k.ratio.value=8;k.attack.value=.001;k.release.value=.06;k.knee.value=2;i.connect(l1);l1.connect(l2);l2.connect(o);i.connect(h1);h1.connect(h2);h2.connect(k);k.connect(o);last.connect(i);last=o});
+  if(m.comp&&FL.comp){const k=c.createDynamicsCompressor();k.threshold.value=clamp(m.comp.th,-100,0);k.ratio.value=Math.min(20,m.comp.ratio);k.attack.value=m.comp.atk/1000;k.release.value=Math.min(1,m.comp.rel/1000);k.knee.value=3;add(k)}
+  if(m.comp2&&FL.comp){const k=c.createDynamicsCompressor();k.threshold.value=clamp(m.comp2.th,-100,0);k.ratio.value=m.comp2.ratio;k.attack.value=m.comp2.atk/1000;k.release.value=m.comp2.rel/1000;k.knee.value=6;add(k)}
+  const ag=gn(1);add(ag);let pn=null;if(c.createStereoPanner){pn=c.createStereoPanner();pn.pan.value=m.pan;add(pn)}
+  const so=gn(1);add(so);const fd=gn(lin(m.fader));add(fd);fd.connect(ROLES[s.role].grp==='d'?drum:proc);
+  if(m.par&&s.role!=='room'&&FL.comp){const x=gn(1);fd.connect(x);x.connect(smIn)}
+  if(FL.fx){if(m.plate){const x=gn(m.plate);fd.connect(x);x.connect(plIn)}if(m.slap){const x=gn(lin(m.slap));fd.connect(x);x.connect(slIn)}
+   const RS={kick:-22,snare:-13,tom:-14,drums:-17,oh:-20};if(!EST.hasRoom&&RS[s.role]!==undefined){const x=gn(lin(RS[s.role]));fd.connect(x);x.connect(rmIn)}}
+  const rg=gn(1);rg.connect(raw);return{inG,rg,so,pan:pn,ag}});
+ return{out,proc,raw,nodes}}
+function build(){G=graph(getCtx(),true);applySolo()}
+function gateVal(i){const any=stems.some(s=>s.solo),s=stems[i];return any?(s.solo?1:0):(s.mute?0:1)}
+function applySolo(){if(!G)return;stems.forEach((s,i)=>{const v=gateVal(i);G.nodes[i].so.gain.value=v;G.nodes[i].rg.gain.value=v})}
+const dur=()=>Math.max(0,...stems.map(s=>s.buf.duration));
+async function play(){if(!stems.length)return;const c=getCtx();try{await c.resume()}catch(e){}if(!G)build();
+ if(offset>=dur())offset=0;srcs=[];stems.forEach((s,i)=>{const pb=autoBuf(s),b=c.createBufferSource();b.buffer=pb;b.connect(G.nodes[i].inG);const r=c.createBufferSource();r.buffer=s.buf;r.connect(G.nodes[i].rg);if(offset<s.buf.duration){b.start(0,offset);r.start(0,offset)}srcs.push(b,r)});
+ autoPan(G,c.currentTime,offset);startAt=c.currentTime-offset;playing=true;$('play').textContent='❚❚';$('play').setAttribute('aria-label','Pause');tick()}
+function stop(){if(!playing)return;srcs.forEach(b=>{try{b.stop()}catch(e){}});srcs=[];offset=getCtx().currentTime-startAt;playing=false;$('play').textContent='▶';$('play').setAttribute('aria-label','Lecture')}
+function tick(){if(!playing)return;const t=getCtx().currentTime-startAt,d=dur();if(t>=d){stop();offset=0;show(0);return}show(t);requestAnimationFrame(tick)}
+function show(t){const d=dur();$('seek').value=d?Math.round(t/d*1000):0;$('time').textContent=mmss(t)+' / '+mmss(d)}
+$('play').onclick=()=>playing?stop():play();
+$('seek').oninput=e=>{const w=playing;if(w)stop();offset=e.target.value/1000*dur();show(offset);if(w)play()};
+function setMode(m){mode=m;$('mRaw').setAttribute('aria-pressed',m==='R');$('mPro').setAttribute('aria-pressed',m==='P');if(G){const t=getCtx().currentTime,trR=lin(clamp(-16-(EST.estRaw??-16),-30,30));G.proc.gain.setTargetAtTime(m==='P'?1:0,t,.02);G.raw.gain.setTargetAtTime(m==='P'?0:trR,t,.02)}}
+$('mRaw').onclick=()=>setMode('R');$('mPro').onclick=()=>setMode('P');
+document.addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||!stems.length)return;if(e.code==='Space'){e.preventDefault();playing?stop():play()}if(e.key==='b'||e.key==='B')setMode(mode==='P'?'R':'P')});
+function wav24(chs,sr){const n=chs[0].length,c=chs.length,ba=c*3,u8=new Uint8Array(44+n*ba),v=new DataView(u8.buffer);let p=0;
+ const w=t=>{for(const ch of t)u8[p++]=ch.charCodeAt(0)},u32=x=>{v.setUint32(p,x,true);p+=4},u16=x=>{v.setUint16(p,x,true);p+=2};
+ w('RIFF');u32(36+n*ba);w('WAVE');w('fmt ');u32(16);u16(1);u16(c);u32(sr);u32(sr*ba);u16(ba);u16(24);w('data');u32(n*ba);
+ for(let i=0;i<n;i++)for(let k=0;k<c;k++){let y=Math.round(Math.max(-1,Math.min(1,chs[k][i]))*8388607);if(y<0)y+=16777216;u8[p++]=y&255;u8[p++]=(y>>8)&255;u8[p++]=(y>>16)&255}return u8}
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function crc32(u){let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=CRC[(c^u[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0}
+function zip(name,data){const nb=new TextEncoder().encode(name),crc=crc32(data),sz=data.length;
+ const lh=new DataView(new ArrayBuffer(30));[[0,0x04034b50,4],[4,20,2],[6,0x800,2],[12,0x21,2],[14,crc,4],[18,sz,4],[22,sz,4],[26,nb.length,2]].forEach(([o,x,l])=>l===4?lh.setUint32(o,x,true):lh.setUint16(o,x,true));
+ const cd=new DataView(new ArrayBuffer(46));[[0,0x02014b50,4],[4,20,2],[6,20,2],[8,0x800,2],[14,0x21,2],[16,crc,4],[20,sz,4],[24,sz,4],[28,nb.length,2],[42,0,4]].forEach(([o,x,l])=>l===4?cd.setUint32(o,x,true):cd.setUint16(o,x,true));
+ const end=new DataView(new ArrayBuffer(22));end.setUint32(0,0x06054b50,true);end.setUint16(8,1,true);end.setUint16(10,1,true);end.setUint32(12,46+nb.length,true);end.setUint32(16,30+nb.length+sz,true);
+ return new Blob([lh,nb,data,cd,nb,end])}
+let dl=null;(async()=>{try{if(window.claude&&window.claude.use)dl=await window.claude.use('downloads')}catch(e){}})();
+async function renderMix(){const sr=getCtx().sampleRate,len=Math.ceil((dur()+1.5)*sr),oc=new OfflineAudioContext(2,len,sr),g=graph(oc,false);
+ stems.forEach((s,i)=>{g.nodes[i].so.gain.value=gateVal(i);const b=oc.createBufferSource();b.buffer=autoBuf(s);b.connect(g.nodes[i].inG);b.start(0)});autoPan(g,0,0);
+ const r=await oc.startRendering(),L=r.getChannelData(0),R=r.getChannelData(1);let pk=0;for(let i=0;i<L.length;i++){const a=Math.abs(L[i]),b=Math.abs(R[i]);if(a>pk)pk=a;if(b>pk)pk=b}
+ const k=pk>0?lin(-6)/pk:1;for(let i=0;i<L.length;i++){L[i]*=k;R[i]*=k}return{L,R,sr}}
+$('exp').onclick=async()=>{if(!stems.length)return;const st=$('expSt'),bt=$('exp');bt.disabled=true;if(playing)stop();
+ try{st.textContent='Calage…';await CAL;st.textContent='Calcul du mix…';await new Promise(r=>setTimeout(r,30));const{L,R,sr}=await renderMix();st.textContent='Préparation du fichier…';
+  const name='Mix Punk - mix',blob=zip(name+'.wav',wav24([L,R],sr));
+  if(!dl&&window.claude&&window.claude.use){try{dl=await window.claude.use('downloads')}catch(e){}}
+  if(dl){try{await dl.save({filename:name+'.zip',data:blob});st.textContent='Mix enregistré (crêtes à −6 dB, '+Math.round(sr/1000)+' kHz).'}catch(e){st.textContent=e&&e.code==='declined'?'Téléchargement annulé.':'Le téléchargement n\'a pas marché ('+(e&&e.code||'erreur')+').'}}
+  else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name+'.zip';document.body.appendChild(a);a.click();a.remove();st.textContent='Mix téléchargé.'}
+ }catch(e){st.textContent='Le calcul a échoué : '+(e&&e.message||e)}bt.disabled=false};
+const EAR=[['eq','EQ','Coupe-le sur la voix ou les guitares : le son redevient boueux et nasal. Écoute surtout le bas-médium (200–500 Hz).'],
+ ['comp','Compression','Sans elle, la voix fait le yoyo et la batterie perd son punch (la batterie écrasée part aussi). Écoute les fins de phrases.'],
+ ['fx','Réverbs et écho','La plaque, la pièce et le slapback. Coupés, tout devient sec et collé aux enceintes. Écoute la caisse claire et la fin des mots.'],
+ ['auto','Automatismes','Suivi de volume de la voix, refrains qui montent, solos mis en avant. Coupés, la voix disparaît sur les passages doux, les refrains ne décollent plus et les solos restent noyés à un bout de la stéréo.'],
+ ['glue','Colle','Compression du groupe batterie et du mix entier, avec une légère saturation. Coupée, ça sonne plus « en morceaux » : c\'est subtil, réécoute plusieurs fois.']];
+$('ear').innerHTML=EAR.map(([k,t,d])=>`<button class="etg" data-k="${k}" aria-pressed="true"><b>${t}<i>activé</i></b><span>${d}</span></button>`).join('');
+$('ear').onclick=e=>{const b=e.target.closest('.etg');if(!b)return;const k=b.dataset.k;FL[k]=!FL[k];b.setAttribute('aria-pressed',FL[k]);b.querySelector('i').textContent=FL[k]?'activé':'coupé';
+ const w=playing;if(w)stop();G=null;if(w)play();calibrate()};
+$('balB').addEventListener('click',e=>{const b=e.target.closest('button[data-f]');if(!b)return;const f=b.dataset.f;UOFF[f]=clamp((UOFF[f]||0)+ +b.dataset.d,-8,8);
+ try{localStorage.setItem('mixpunk-bal',JSON.stringify(UOFF))}catch(x){}renderAll()});
+let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{stems.forEach((s,i)=>draw(i));if(stems.length)renderConf(assign())},150)});
+}
+</script>
+</body>
+</html>
